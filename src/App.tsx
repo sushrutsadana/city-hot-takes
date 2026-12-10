@@ -5,6 +5,7 @@ import {
   type Match, type Profile, type Question, type Tally,
 } from './lib/api'
 import { chooseCity, lookupGeo } from './lib/geo'
+import { flavorFor, flavorStyle } from './lib/flavor'
 import { VoteScreen } from './components/VoteScreen'
 import { TallyCard } from './components/TallyCard'
 import { Room } from './components/Room'
@@ -22,7 +23,7 @@ type State =
   | { status: 'empty'; city: City }
   | { status: 'ready'; userId: string; city: City; question: Question; myOptionId: string | null }
 
-type Sheet = 'share' | 'handle' | null
+type Sheet = 'share' | 'handle' | 'pick' | null
 
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -109,7 +110,14 @@ export default function App() {
   async function handleVote(optionId: string) {
     if (state.status !== 'ready') return
     const recorded = await castVote(state.question.id, optionId)
+    if (recorded !== optionId) throw new Error('Votes are locked for now')
     setState({ ...state, myOptionId: recorded })
+  }
+
+  async function changePick(optionId: string) {
+    await handleVote(optionId)
+    setSheet(null)
+    refreshTally()
   }
 
   async function sendTap(toUserId: string) {
@@ -137,9 +145,9 @@ export default function App() {
   }
 
   return (
-    <main className="shell">
+    <main className="shell" style={flavorStyle(city?.id)}>
       <header className="topbar">
-        <span className="wordmark"><span className="flame" aria-hidden /> Hot Takes</span>
+        <span className="wordmark"><span className="flame" aria-hidden /> {city ? `${city.name} Hot Takes` : 'Hot Takes'}</span>
         <div className="topbar-actions">
           {city && (
             <button className="icon-btn" onClick={() => setSheet('share')} aria-label="Share this city's question">
@@ -152,6 +160,7 @@ export default function App() {
         </div>
       </header>
 
+      {city && <p className="tagline">{flavorFor(city.id).tagline}</p>}
       {state.status === 'loading' && <p className="lede loading">Finding your city…</p>}
       {state.status === 'error' && <p className="error" role="alert">{state.message}</p>}
       {state.status === 'empty' && (
@@ -184,7 +193,10 @@ export default function App() {
             {' '}
             <button className="link" onClick={() => setSheet('handle')}>{profile?.handle ? 'Change' : 'Add one'}</button>
           </p>
-          <TallyCard city={state.city} question={state.question} tally={tally} myOptionId={state.myOptionId} />
+          <TallyCard
+            city={state.city} question={state.question} tally={tally} myOptionId={state.myOptionId}
+            onChangePick={() => setSheet('pick')}
+          />
           <Room
             question={state.question}
             userId={state.userId}
@@ -227,6 +239,14 @@ export default function App() {
               onSaved={async () => { setSheet(null); await refreshProfile() }}
               onSkip={() => setSheet(null)}
             />
+          </div>
+        </div>
+      )}
+
+      {sheet === 'pick' && state.status === 'ready' && (
+        <div className="sheet-backdrop" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Change your pick" onClick={(e) => e.stopPropagation()}>
+            <VoteScreen city={state.city} question={state.question} onVote={changePick} compact current={state.myOptionId} />
           </div>
         </div>
       )}

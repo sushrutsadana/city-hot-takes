@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getMessages, getRoom, postMessage, type Member, type Message, type Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
+import { flavorFor } from '../lib/flavor'
 
 const MAX_LENGTH = 280
 const ROSTER_LIMIT = 8
+const PEOPLE_LIMIT = 4
 
 type Props = {
   question: Question
@@ -23,6 +25,7 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const membersRef = useRef(members)
@@ -103,6 +106,9 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
     bottomRef.current?.scrollIntoView({ block: 'end' })
   }, [messages.length])
 
+  // After you change your pick, refetch the roster so your own badge updates at once.
+  useEffect(() => { refreshRoom() }, [myOptionId, refreshRoom])
+
   async function send(event: React.FormEvent) {
     event.preventDefault()
     const body = draft.trim()
@@ -131,6 +137,7 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
     return me ? [me, ...others] : others
   }, [members, userId])
   const headcount = roster.length
+  const others = roster.filter((m) => m.user_id !== userId)
   const myLabel = labels[myOptionId] ?? 'my pick'
   const sameSide = roster.filter((m) => m.user_id !== userId && m.option_id === myOptionId).length
   const otherSide = roster.filter((m) => m.user_id !== userId && m.option_id !== myOptionId).length
@@ -152,9 +159,9 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
         </ul>
       </div>
 
-      {roster.length > 1 && (
+      {others.length > 0 && (
         <ul className="people" aria-label="Everyone in the room">
-          {roster.filter((m) => m.user_id !== userId).map((m) => (
+          {(showAll ? others : others.slice(0, PEOPLE_LIMIT)).map((m) => (
             <li key={m.user_id} className="person">
               <span className="avatar" style={heatOf(m.option_id)} aria-hidden>{m.pseudonym[0]}</span>
               <span className="person-text">
@@ -164,6 +171,13 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
               {tapControl(m.user_id)}
             </li>
           ))}
+          {others.length > PEOPLE_LIMIT && (
+            <li>
+              <button className="link" onClick={() => setShowAll((v) => !v)}>
+                {showAll ? 'Show fewer' : `Show all ${others.length}`}
+              </button>
+            </li>
+          )}
         </ul>
       )}
 
@@ -200,7 +214,7 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
                         {labels[member.option_id] ?? member.option_id}
                       </span>
                     )}
-                    {!mine && member && tapControl(m.user_id)}
+                    {!mine && matched.has(m.user_id) && <span className="touch done matched">Matched 🔥</span>}
                   </div>
                 )}
                 <p className="body">{m.body}</p>
@@ -217,8 +231,9 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
         {draft === '' && (
           <div className="starters" aria-label="Starters">
             <button type="button" className="starter" onClick={() => startWith(`${myLabel}, because `)}>{myLabel}, because…</button>
-            <button type="button" className="starter" onClick={() => startWith('Unpopular opinion: ')}>Unpopular opinion:</button>
-            <button type="button" className="starter" onClick={() => startWith('Change my mind: ')}>Change my mind:</button>
+            {(flavorFor(question.city_id).starters ?? ['Unpopular opinion: ', 'Change my mind: ']).map((s) => (
+              <button key={s} type="button" className="starter" onClick={() => startWith(s)}>{s.trim()}</button>
+            ))}
           </div>
         )}
         <div className="composer-row">

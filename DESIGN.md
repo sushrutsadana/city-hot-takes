@@ -1,19 +1,19 @@
 ---
 version: alpha
 name: City Hot Takes
-description: A black-void interview set with one warm light on the question. Loud condensed headlines, calm clean body text, a heat scale that gets hotter down the list.
+description: Warm cream paper with one peach light on the question. Loud condensed headlines, calm clean body text, a heat scale that gets hotter down the list.
 colors:
-  primary: "#FF4D1C"
-  on-primary: "#131212"
-  secondary: "#FFB020"
-  neutral: "#131212"
-  surface: "#1D1B1A"
-  surface-raised: "#272423"
-  outline: "rgba(255,255,255,0.12)"
-  outline-strong: "rgba(255,255,255,0.22)"
-  on-surface: "#F7F3EE"
-  on-surface-muted: "#A69E97"
-  error: "#FF7A6B"
+  primary: "#D9300A"
+  on-primary: "#FFFFFF"
+  secondary: "#B45309"
+  neutral: "#FFF7EC"
+  surface: "#FFFFFF"
+  surface-raised: "#FFF0DC"
+  outline: "rgba(40,20,0,0.12)"
+  outline-strong: "rgba(40,20,0,0.22)"
+  on-surface: "#1F1410"
+  on-surface-muted: "#6F6259"
+  error: "#B42318"
   heat:
     1: "#FFD23F"
     2: "#FFA41B"
@@ -78,7 +78,7 @@ motion:
 components:
   button-primary:
     backgroundColor: "{colors.on-surface}"
-    textColor: "{colors.neutral}"
+    textColor: "{colors.surface}"
     typography: "{typography.label-md}"
     rounded: "{rounded.full}"
     height: 52px
@@ -121,7 +121,7 @@ components:
 
 ## Overview
 
-The set is a black void with one warm light aimed at the question. That is the whole trick borrowed from hot-wing interview shows: everything around the subject disappears, so the subject reads loud. The second influence is calm, modern SaaS marketing (Clay and its peers): lots of air, one clean body typeface, hairline borders instead of boxes, pill buttons with an arrow, and almost no decoration. Heat shows up only where it means something: the answer scale.
+Warm cream paper with one peach light aimed at the question, so the question reads loud and everything else stays quiet. The calm comes from modern SaaS marketing (Clay and its peers): lots of air, one clean body typeface, hairline borders and soft paper shadows instead of boxes, pill buttons with an arrow. The loudness comes from hot-wing interview shows: a heavy condensed uppercase headline and a heat scale that gets hotter down the list. Each city adds one line of local flavour (a tagline) and its own accent red.
 
 No show names, logos, wing imagery or host likeness anywhere.
 
@@ -132,12 +132,12 @@ No show names, logos, wing imagery or host likeness anywhere.
 
 ## Colors
 
-- **Neutral (#131212):** a soft charcoal, not pitch black, so the page reads as a lit room rather than a void. A warm radial key light at the top, a faint amber glow bottom-right, nothing else.
-- **Surface (#1D1B1A) and raised (#272423):** cards and your own messages. They separate from the void by tone, not by shadow.
-- **Outline (12% white, 22% on hover/focus):** hairlines everywhere, never a coloured border except on the chosen answer.
-- **Primary flame (#FF4D1C):** actions that move you forward (Send, Save, Be in touch) and the selected tab. Text on it is black.
-- **Heat scale (heat.1 to heat.5):** yellow to deep chili. Answer options are a lineup that gets hotter down the list. Badges, tally fills and option chips all take the option's heat colour, so a badge in the room matches its bar in the tally.
-- **On-surface (#F5F2EE) and muted (#9A948E):** near-white and grey text. No warm tint on body text.
+- **Neutral (#FFF7EC):** cream paper, with a peach radial light at the top (#FFD9B0 fading out).
+- **Surface (#FFFFFF) and raised (#FFF0DC):** cards and your own messages, lifted with a soft warm shadow.
+- **Outline (12% warm black, 22% on hover/focus):** hairlines everywhere; a coloured border only on the chosen answer.
+- **Primary (#D9300A, white text):** actions that move you forward (Send, Save, Be in touch) and the live dot. Each city may override it with a local accent (Toronto: TTC red #DA291C).
+- **Heat scale (heat.1 to heat.5):** yellow to deep chili. Answer options get hotter down the list; badges, tally fills, avatars and option chips all take the option's heat colour. Black text on heat 1 to 4, off-white on heat 5.
+- **On-surface (#1F1410) and muted (#6F6259):** warm near-black and grey text.
 
 ## Typography
 
@@ -154,7 +154,7 @@ Single column, max 560px, 20px gutters, generous vertical rhythm (24px between s
 
 ## Elevation and depth
 
-Flat by default. Depth comes from tone steps and hairlines. The chosen answer, the live dot and a fresh match get a soft coloured glow; nothing else does.
+Paper depth: cards, options and bubbles get one soft warm shadow. The chosen answer gets a heat-coloured ring; the live dot and a fresh match get a soft glow; nothing else does.
 
 ## Shapes
 
@@ -179,6 +179,6 @@ Short, local, a little cocky. "Defend your pick in one sentence." Privacy copy i
 
 - Do keep flame for actions only; heat colours are for answers.
 - Do leave empty space. If a screen feels busy, remove a border before adding one.
-- Don't go to pitch black; the charcoal plus the key light is what keeps the room inviting.
+- Don't go dark; the cream paper and peach light are what keep the room inviting. Dark exists only as a theme option.
 - Don't put white text on yellow or amber heat colours; use black.
 - Don't reference any hot-sauce show by name, logo, wing imagery or host likeness.

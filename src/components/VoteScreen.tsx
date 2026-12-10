@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { City, Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
 
-type Props = { city: City; question: Question; onVote: (optionId: string) => Promise<void> }
+type Props = { city: City; question: Question; onVote: (optionId: string) => Promise<void>; compact?: boolean; current?: string | null }
 
-export function VoteScreen({ city, question, onVote }: Props) {
+export function VoteScreen({ city, question, onVote, compact = false, current = null }: Props) {
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,16 +20,16 @@ export function VoteScreen({ city, question, onVote }: Props) {
   }
 
   return (
-    <section className="hero">
-      <p className="eyebrow">{city.name} · today's hot take</p>
-      <h1 className="prompt">{question.prompt}</h1>
+    <section className={compact ? 'vote-compact' : 'hero'}>
+      <p className="eyebrow">{compact ? 'Change your pick' : `${city.name} · today's hot take`}</p>
+      {compact ? <h2 className="prompt small">{question.prompt}</h2> : <h1 className="prompt">{question.prompt}</h1>}
       <div className="options">
         {question.options.map((o, i) => (
           <button
             key={o.id}
-            className={pending === o.id ? 'option picked' : 'option'}
+            className={pending === o.id ? 'option picked' : o.id === current ? 'option current' : 'option'}
             style={heatStyle(i, question.options.length)}
-            disabled={pending !== null}
+            disabled={pending !== null || o.id === current}
             onClick={() => choose(o.id)}
           >
             <span className="heat-chip">{i + 1}</span>
@@ -39,7 +39,7 @@ export function VoteScreen({ city, question, onVote }: Props) {
         ))}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="hint">Milder at the top, hotter at the bottom. One vote per person.</p>
+      {!compact && <p className="hint">Milder at the top, hotter at the bottom. One vote per person.</p>}
     </section>
   )
 }

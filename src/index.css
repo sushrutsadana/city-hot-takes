@@ -1,18 +1,20 @@
-/* Tokens from DESIGN.md: a black void, one warm light, a heat scale for answers. */
+/* Tokens from DESIGN.md: warm cream paper, one peach light at the top, a heat scale for answers. */
 :root {
-  --neutral: #131212;
-  --surface: #1D1B1A;
-  --surface-raised: #272423;
-  --outline: rgba(255, 255, 255, 0.12);
-  --outline-strong: rgba(255, 255, 255, 0.22);
-  --on-surface: #F7F3EE;
-  --muted: #A69E97;
-  --primary: #FF4D1C;
-  --on-primary: #131212;
-  --secondary: #FFB020;
-  --error: #FF7A6B;
+  --neutral: #FFF7EC;
+  --surface: #FFFFFF;
+  --surface-raised: #FFF0DC;
+  --outline: rgba(40, 20, 0, 0.12);
+  --outline-strong: rgba(40, 20, 0, 0.22);
+  --on-surface: #1F1410;
+  --muted: #6F6259;
+  --primary: #D9300A;
+  --on-primary: #FFFFFF;
+  --secondary: #B45309;
+  --error: #B42318;
   --heat-1: #FFD23F; --heat-2: #FFA41B; --heat-3: #FF6B1A; --heat-4: #F0361D; --heat-5: #C1121F;
-  --flame: linear-gradient(90deg, var(--heat-1), var(--heat-3) 50%, var(--heat-5));
+  --flame: linear-gradient(90deg, var(--heat-3), var(--heat-5));
+  --page: radial-gradient(120% 55% at 50% -10%, #FFD9B0, transparent 65%), var(--neutral);
+  --shadow: 0 1px 2px rgba(60, 30, 0, 0.06), 0 8px 24px rgba(60, 30, 0, 0.07);
   --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-full: 999px;
   --display: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -21,18 +23,15 @@
   font-family: var(--body);
   color: var(--on-surface);
   background: var(--neutral);
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; margin: 0; }
 body {
-  /* One warm key light from above the question. Everything else is void. */
-  background:
-    radial-gradient(90% 50% at 50% -5%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 65%),
-    radial-gradient(60% 30% at 100% 100%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 70%),
-    var(--neutral);
+  /* One warm light from above the question, on paper. */
+  background: var(--page);
   background-attachment: fixed;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -50,9 +49,10 @@ a { color: var(--on-surface); }
 /* Top bar: wordmark left, city switcher right */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .wordmark {
-  display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 1.1rem;
-  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 1.2rem;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; white-space: nowrap;
 }
+.tagline { margin: -14px 0 0; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 .flame {
   width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   background: var(--flame); background: linear-gradient(0deg, var(--heat-5), var(--heat-3) 55%, var(--heat-1));
@@ -92,6 +92,7 @@ a { color: var(--on-surface); }
 .hero { padding-top: 16px; }
 .card {
   background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-lg); padding: 20px;
+  box-shadow: var(--shadow);
 }
 
 /* Vote options: a heat lineup */
@@ -100,7 +101,7 @@ a { color: var(--on-surface); }
   --heat: var(--heat-1); --heat-ink: var(--on-primary);
   display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px;
   border-radius: var(--r-md); border: 1px solid var(--outline); background: var(--surface);
-  font-weight: 600; font-size: 1.05rem; text-align: left; cursor: pointer;
+  font-weight: 600; font-size: 1.05rem; text-align: left; cursor: pointer; box-shadow: var(--shadow);
   transition: border-color var(--fast), background var(--fast), box-shadow var(--fast), transform var(--fast);
 }
 .option:hover:not(:disabled) { border-color: var(--outline-strong); background: var(--surface-raised); }
@@ -181,7 +182,7 @@ a { color: var(--on-surface); }
 .empty-title { margin: 0; font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.01em; }
 .message { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; animation: enter var(--enter); }
 .message.continued { grid-template-columns: 1fr; padding-left: 40px; margin-top: -4px; }
-.bubble { min-width: 0; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-md); padding: 10px 12px; }
+.bubble { min-width: 0; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-md); padding: 10px 12px; box-shadow: var(--shadow); }
 .message.mine .bubble { background: var(--surface-raised); border-color: var(--outline-strong); }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 .message-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -260,11 +261,11 @@ a { color: var(--on-surface); }
 
 /* Sheets */
 .sheet-backdrop {
-  position: fixed; inset: 0; background: color-mix(in srgb, var(--neutral) 75%, transparent); backdrop-filter: blur(6px);
+  position: fixed; inset: 0; background: rgba(40, 20, 0, 0.35); backdrop-filter: blur(6px);
   display: flex; align-items: flex-end; justify-content: center; z-index: 10;
 }
 .sheet {
-  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; box-shadow: 0 -12px 40px rgba(60, 30, 0, 0.12);
   background: var(--surface); border: 1px solid var(--outline-strong); border-bottom: 0;
   border-radius: 24px 24px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
   animation: sheet var(--enter);
@@ -295,7 +296,7 @@ a { color: var(--on-surface); }
 .invite { text-align: center; }
 .qr {
   display: inline-block; padding: 12px; background: #fff; border-radius: var(--r-lg); margin: 4px 0 16px;
-  box-shadow: 0 0 0 1px var(--outline-strong), 0 0 48px color-mix(in srgb, var(--primary) 25%, transparent);
+  box-shadow: 0 0 0 1px var(--outline-strong), var(--shadow);
 }
 .url { font-family: var(--display); font-size: 1.3rem; letter-spacing: 0.02em; margin: 0 0 8px; overflow-wrap: anywhere; }
 
@@ -334,3 +335,10 @@ p.consent b { color: var(--on-surface); }
 .person-text { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; flex: 1; }
 .touch.matched { border-color: color-mix(in srgb, var(--primary) 60%, var(--outline)); color: var(--on-surface); }
 .sheet .invite { margin-top: 16px; }
+
+/* Change-pick sheet and compact people row */
+.vote-compact .options { margin-top: 4px; }
+.option.current { border-color: var(--on-surface); opacity: 1; }
+.option:disabled.current { opacity: 1; cursor: default; }
+.person { padding: 6px 8px 6px 6px; }
+.people .link { font-size: 0.85rem; padding: 6px 2px; }

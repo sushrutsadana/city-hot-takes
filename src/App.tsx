@@ -13,6 +13,7 @@ import { TallyCard } from './components/TallyCard'
 import { Room } from './components/Room'
 import { MatchBanners, MatchMoment } from './components/MatchBanners'
 import { HandleForm } from './components/HandleForm'
+import { NameForm } from './components/NameForm'
 import { Invite } from './components/Invite'
 import { CitySwitcher } from './components/CitySwitcher'
 
@@ -27,7 +28,7 @@ type State =
   | { status: 'empty'; city: City }
   | { status: 'ready'; userId: string; city: City; question: Question; myOptionId: string | null }
 
-type Sheet = 'share' | 'handle' | 'pick' | null
+type Sheet = 'share' | 'handle' | 'pick' | 'name' | null
 
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -205,6 +206,7 @@ export default function App() {
             pseudonym={profile?.pseudonym ?? null}
             handle={profile?.handle ?? null}
             onEditHandle={() => setSheet('handle')}
+            onEditName={() => setSheet('name')}
             myOptionId={state.myOptionId}
             tapped={tappedSet}
             matched={matchedSet}
@@ -249,6 +251,21 @@ export default function App() {
               skipLabel="Cancel"
               onSaved={async () => { setSheet(null); await refreshProfile() }}
               onSkip={() => setSheet(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {sheet === 'name' && (
+        <div className="sheet-backdrop" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <p className="eyebrow">Public name</p>
+            <h2 className="prompt small">What should the room call you?</h2>
+            <p className="lede">Everyone in the room sees this next to your takes. It isn't your private contact.</p>
+            <NameForm
+              current={profile?.pseudonym ?? ''}
+              onSaved={async () => { setSheet(null); await refreshProfile() }}
+              onCancel={() => setSheet(null)}
             />
           </div>
         </div>

@@ -15,13 +15,14 @@ type Props = {
   pseudonym: string | null
   handle: string | null
   onEditHandle: () => void
+  onEditName: () => void
   myOptionId: string
   tapped: Set<string>
   matched: Set<string>
   onTap: (userId: string) => Promise<void>
 }
 
-export function Room({ question, userId, pseudonym, handle, onEditHandle, myOptionId, tapped, matched, onTap }: Props) {
+export function Room({ question, userId, pseudonym, handle, onEditHandle, onEditName, myOptionId, tapped, matched, onTap }: Props) {
   const [members, setMembers] = useState<Record<string, Member>>({})
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -105,7 +106,7 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
   }, [question.id, refreshRoom, addMessages])
 
   // After you change your pick, refetch the roster so your own badge updates at once.
-  useEffect(() => { refreshRoom() }, [myOptionId, refreshRoom])
+  useEffect(() => { refreshRoom() }, [myOptionId, pseudonym, refreshRoom])
 
   async function send(event: React.FormEvent) {
     event.preventDefault()
@@ -236,7 +237,7 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
       <p className="room-foot">
         <span className={live ? 'dot live' : 'dot'} aria-hidden /> {voters} voted
         {silent > 0 && ` · ${silent} haven't said why yet`}
-        {' · '}you're <b>{uname(pseudonym)}</b>{' · '}
+        {' · '}you're <button type="button" className="link" onClick={onEditName}>{uname(pseudonym)}</button>{' · '}
         <button type="button" className="link" onClick={onEditHandle}>
           {handle ? `private contact @${handle}` : 'add a private contact'}
         </button>

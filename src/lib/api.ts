@@ -107,6 +107,16 @@ export async function saveHandle(type: HandleType, handle: string, consent: bool
   fail(error)
 }
 
+/** Replace the auto-generated public name. The server enforces format and uniqueness. */
+export async function setUsername(name: string): Promise<string> {
+  const { data, error } = await supabase.rpc('set_username', { p_name: name })
+  if (error && /could not find the function|schema cache/i.test(error.message)) {
+    throw new Error("Name changes aren't switched on yet")
+  }
+  fail(error)
+  return data as string
+}
+
 export async function tap(questionId: string, toUserId: string): Promise<void> {
   const { error } = await supabase.rpc('tap', { p_question_id: questionId, p_to_user_id: toUserId })
   fail(error)

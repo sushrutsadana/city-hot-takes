@@ -2,23 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getMessages, getRoom, postMessage, type Member, type Message, type Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
-import { flavorFor } from '../lib/flavor'
 
 const MAX_LENGTH = 280
-const ROSTER_LIMIT = 8
 const PEOPLE_LIMIT = 4
 
 type Props = {
   question: Question
   userId: string
   pseudonym: string | null
+  handle: string | null
+  onEditHandle: () => void
   myOptionId: string
   tapped: Set<string>
   matched: Set<string>
   onTap: (userId: string) => Promise<void>
 }
 
-export function Room({ question, userId, pseudonym, myOptionId, tapped, matched, onTap }: Props) {
+export function Room({ question, userId, pseudonym, handle, onEditHandle, myOptionId, tapped, matched, onTap }: Props) {
   const [members, setMembers] = useState<Record<string, Member>>({})
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -125,11 +125,6 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
     }
   }
 
-  function startWith(text: string) {
-    setDraft(text)
-    inputRef.current?.focus()
-  }
-
   // Others first, newest voters last; you are always shown at the front.
   const roster = useMemo(() => {
     const others = Object.values(members).filter((m) => m.user_id !== userId)
@@ -139,7 +134,6 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
   const headcount = roster.length
   const others = roster.filter((m) => m.user_id !== userId)
   const myLabel = labels[myOptionId] ?? 'my pick'
-  const sameSide = roster.filter((m) => m.user_id !== userId && m.option_id === myOptionId).length
   const otherSide = roster.filter((m) => m.user_id !== userId && m.option_id !== myOptionId).length
 
   return (
@@ -149,14 +143,6 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
           <span className={live ? 'dot live' : 'dot'} aria-hidden />
           <b>{headcount}</b> in the room{live ? ' · live' : ' · connecting…'}
         </div>
-        <ul className="roster" aria-label="Who's here">
-          {roster.slice(0, ROSTER_LIMIT).map((m) => (
-            <li key={m.user_id} className="avatar" style={heatOf(m.option_id)} title={`${m.pseudonym} · ${labels[m.option_id]}`}>
-              {m.pseudonym[0]}
-            </li>
-          ))}
-          {headcount > ROSTER_LIMIT && <li className="avatar more">+{headcount - ROSTER_LIMIT}</li>}
-        </ul>
       </div>
 
       {others.length > 0 && (
@@ -184,13 +170,10 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
       <ol className="messages">
         {messages.length === 0 && (
           <li className="empty">
-            <p className="empty-title">
-              {headcount <= 1 ? 'You\'re first in.' : `${headcount} people voted. Nobody's said why.`}
-            </p>
             <p className="lede">
               {otherSide > 0
-                ? `${otherSide} ${otherSide === 1 ? 'person' : 'people'} disagree with you${sameSide > 0 ? ` and ${sameSide} ${sameSide === 1 ? 'has' : 'have'} your back` : ''}. Say why ${myLabel} wins.`
-                : `Defend ${myLabel} in one sentence. Everyone who votes lands here.`}
+                ? `${otherSide} ${otherSide === 1 ? 'person disagrees' : 'people disagree'} with you. Say why ${myLabel} wins.`
+                : `Be first: say why ${myLabel} wins.`}
             </p>
           </li>
         )}
@@ -228,20 +211,7 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
       {error && <p className="error" role="alert">{error}</p>}
 
       <form className="composer" onSubmit={send}>
-        {draft === '' && (
-          <div className="starters" aria-label="Starters">
-            <button type="button" className="starter" onClick={() => startWith(`${myLabel}, because `)}>{myLabel}, because…</button>
-            {(flavorFor(question.city_id).starters ?? ['Unpopular opinion: ', 'Change my mind: ']).map((s) => (
-              <button key={s} type="button" className="starter" onClick={() => startWith(s)}>{s.trim()}</button>
-            ))}
-          </div>
-        )}
         <div className="composer-row">
-          {pseudonym && (
-            <span className="avatar me" style={heatOf(myOptionId)} title={`You're ${pseudonym}`} aria-hidden>
-              {pseudonym[0]}
-            </span>
-          )}
           <input
             ref={inputRef}
             value={draft}
@@ -256,7 +226,9 @@ export function Room({ question, userId, pseudonym, myOptionId, tapped, matched,
           </button>
         </div>
         <p className="composer-note">
-          Posting as <b>{pseudonym ?? '…'}</b>{draft.length > 200 && ` · ${MAX_LENGTH - draft.length} left`}
+          You're <b>{pseudonym ?? '…'}</b> ·{' '}
+          <button type="button" className="link" onClick={onEditHandle}>{handle ? `@${handle}` : 'Add your handle'}</button>
+          {draft.length > 200 && ` · ${MAX_LENGTH - draft.length} left`}
         </p>
       </form>
     </section>

@@ -160,7 +160,7 @@ export default function App() {
         </div>
       </header>
 
-      {city && <p className="tagline">{flavorFor(city.id).tagline}</p>}
+      {city && !voted && <p className="tagline">{flavorFor(city.id).tagline}</p>}
       {state.status === 'loading' && <p className="lede loading">Finding your city…</p>}
       {state.status === 'error' && <p className="error" role="alert">{state.message}</p>}
       {state.status === 'empty' && (
@@ -185,14 +185,6 @@ export default function App() {
       {state.status === 'ready' && state.myOptionId !== null && (
         <div className="pane">
           <MatchBanners matches={matches} />
-          <p className="you-line">
-            You're <b>{profile?.pseudonym ?? '…'}</b> in here.{' '}
-            {profile?.handle
-              ? <>Handle <b>@{profile.handle}</b> is shown only on a mutual match.</>
-              : <>No handle yet, so a match can't reach you.</>}
-            {' '}
-            <button className="link" onClick={() => setSheet('handle')}>{profile?.handle ? 'Change' : 'Add one'}</button>
-          </p>
           <TallyCard
             city={state.city} question={state.question} tally={tally} myOptionId={state.myOptionId}
             onChangePick={() => setSheet('pick')}
@@ -201,6 +193,8 @@ export default function App() {
             question={state.question}
             userId={state.userId}
             pseudonym={profile?.pseudonym ?? null}
+            handle={profile?.handle ?? null}
+            onEditHandle={() => setSheet('handle')}
             myOptionId={state.myOptionId}
             tapped={tappedSet}
             matched={matchedSet}

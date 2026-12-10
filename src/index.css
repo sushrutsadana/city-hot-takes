@@ -342,3 +342,10 @@ p.consent b { color: var(--on-surface); }
 .option:disabled.current { opacity: 1; cursor: default; }
 .person { padding: 6px 8px 6px 6px; }
 .people .link { font-size: 0.85rem; padding: 6px 2px; }
+
+/* Simplified post-vote screen */
+.tally-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.tally-head .link { font-size: inherit; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.card.tally { padding: 14px; }
+.card.tally .prompt.small { font-size: 1.15rem; margin-bottom: 10px; }
+.card.tally .bar { min-height: 32px; font-size: 0.88rem; }

@@ -464,3 +464,8 @@ p.consent b { color: var(--on-surface); }
 .name-field:focus-within { border-color: var(--primary); }
 .name-field span { color: var(--muted); font-weight: 700; }
 .name-field input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--on-surface); font-size: 16px; font-weight: 600; outline: none; padding: 0 0 0 2px; }
+
+/* City illustration on the vote screen */
+.city-art { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto 6px; overflow: visible; }
+.city-art-shout { font-family: var(--display); font-size: 13.5px; letter-spacing: 0.04em; fill: #1F1410; }
+.city-art-sign { font-family: var(--body); font-size: 6.4px; font-weight: 800; letter-spacing: 0.08em; fill: #FFD23F; }

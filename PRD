@@ -1,0 +1,42 @@
+# Toronto Hot Takes PRD
+
+Build a mobile-first Supabase web app where a daily Toronto debate gives strangers a reason to talk and a private way to stay in touch.
+
+## Core flow
+1. Open the link or scan the QR code. See today's question with 3–5 choices. Use Supabase anonymous sign-in behind the scenes; no visible sign-up.
+2. Vote once per guest account per question. Show the tally and send the voter straight into the debate.
+3. Start with one room per question. Show each person's pseudonym and vote badge. Prompt them to "Defend your pick in one sentence." Don't show fake posts or split early users into empty rooms.
+4. Drop a new question at noon America/Toronto time. Seed timezone-aware opens_at values and serve the latest question whose time has passed. No cron or admin UI.
+
+## Be in touch
+- After chatting, tap "Be in touch" on another participant. Keep one-way interest private; don't notify the other person or identify who tapped.
+- If both tap each other in the same debate, show each other's chosen social handle in a private match view. Never show handles in the room.
+- Let each person add one optional Instagram, LinkedIn or X handle. Get explicit consent to share it on mutual match. Use demo handles on the two test phones.
+
+## Starter questions
+- What's the worst TTC line? Line 1 / Line 2 / Line 4 / Line 5 / Line 6.
+- Who makes the best shawarma in Toronto? Ghadir / Sumaq / Shawarma Empire / My spot isn't listed.
+- Optional: Where are you taking a friend on their first day in Toronto? Kensington Market / Toronto Islands / The Distillery District / St. Lawrence Market.
+- Optional: Which Toronto summer plan wins? Trinity Bellwoods picnic / Island beach day / Jays game / Patio night.
+
+## Build scope
+- One responsive React + Vite page. Supabase anonymous Auth, Postgres and Realtime messages.
+- Tables: questions (id, prompt, options, opens_at); votes (question_id, user_id, option_id); messages (id, question_id, user_id, body, created_at); connections (question_id, from_user_id, to_user_id, created_at); profiles (user_id, handle_type, handle).
+- Enforce unique (question_id, user_id) votes and unique (question_id, from_user_id, to_user_id) connection taps. Cap taps at 10 per person per Toronto day. Reject taps on yourself or guests outside your room.
+- Use row-level security and server checks for own-user writes, valid active questions and options, and voter-only room access. Expose tallies and badges, not raw vote rows. Limit messages to 280 characters, render plain text and keep service keys off the client.
+- Keep handles private by default. Only their owner and a reciprocally matched guest can read them. Don't expose incoming taps, unmatched identities or handles through room queries or Realtime.
+- Skip full profiles, DMs, push notifications, archives, extra rooms and other cities.
+
+## 90-minute build
+- 0–15 min: Set up Supabase, anonymous auth and the two core questions.
+- 15–35 min: Build the question, vote and tally flow. Confirm reload keeps the vote.
+- 35–55 min: Build the room, badges and live messages.
+- 55–70 min: Build private taps, the handle field and mutual reveal.
+- 70–90 min: Deploy, generate a QR code for the live HTTPS URL, and test with two phones on mobile data.
+
+## QR demo and pass criteria
+1. Seed the TTC demo question with an opens_at in the past. Put the QR code on screen and ask the audience to vote and post one sentence.
+2. Scan on two phones. Vote for different TTC lines, check that both land in the same room, and exchange messages live without refreshing. Reload one phone to verify the vote sticks.
+3. On phone A, tap "Be in touch." Phone B should see no alert or handle. Tap back from phone B. Both phones should now see the other's demo handle, outside the room.
+
+A shared room and a daily prompt reduce friction, but they can't make an empty room active. Use the live audience to test whether people talk, and the two phones to prove mutual reveal without relying on turnout.

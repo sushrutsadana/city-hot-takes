@@ -5,7 +5,6 @@ import { heatStyle } from '../lib/heat'
 import { uname } from '../lib/username'
 
 const MAX_LENGTH = 280
-const PEOPLE_LIMIT = 4
 
 type Props = {
   question: Question
@@ -26,9 +25,6 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState(false)
-  const [showAll, setShowAll] = useState(false)
-  const bottomRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
   const membersRef = useRef(members)
   membersRef.current = members
 
@@ -44,7 +40,7 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
 
   function tapControl(id: string) {
     if (matched.has(id)) return <span className="touch done matched">Matched 🔥</span>
-    if (tapped.has(id)) return <span className="touch done">Tapped · private</span>
+    if (tapped.has(id)) return <span className="touch done">Tapped · only you know</span>
     return (
       <button className="touch" onClick={() => onTap(id).catch((e) => setError(e.message))}>
         Be in touch
@@ -103,10 +99,6 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
     }
   }, [question.id, refreshRoom, addMessages])
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages.length])
-
   // After you change your pick, refetch the roster so your own badge updates at once.
   useEffect(() => { refreshRoom() }, [myOptionId, refreshRoom])
 
@@ -126,114 +118,88 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
     }
   }
 
-  // Others first, newest voters last; you are always shown at the front.
-  const roster = useMemo(() => {
-    const others = Object.values(members).filter((m) => m.user_id !== userId)
-    const me = members[userId]
-    return me ? [me, ...others] : others
-  }, [members, userId])
-  const headcount = roster.length
-  const others = roster.filter((m) => m.user_id !== userId)
   const myLabel = labels[myOptionId] ?? 'my pick'
-  const otherSide = roster.filter((m) => m.user_id !== userId && m.option_id !== myOptionId).length
+  const voters = Object.keys(members).length
+  const hasPosted = messages.some((m) => m.user_id === userId)
+
+  // A take is one sentence tied to a person and their pick. Newest first, and the
+  // people who disagree with you come before the people on your side.
+  const takes = [...messages].reverse().map((m) => ({ message: m, member: members[m.user_id] }))
+  const against = takes.filter((t) => t.member && t.member.option_id !== myOptionId)
+  const withMe = takes.filter((t) => !t.member || t.member.option_id === myOptionId)
+  const silent = Math.max(0, voters - new Set(messages.map((m) => m.user_id)).size)
+
+  const form = (className: string) => (
+    <form className={className} onSubmit={send}>
+      <input
+        value={draft}
+        onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
+        placeholder={hasPosted ? 'Add another take…' : `Why ${myLabel}? One sentence.`}
+        maxLength={MAX_LENGTH}
+        aria-label="Your take"
+        enterKeyHint="send"
+      />
+      <button type="submit" className="send" disabled={sending || !draft.trim()}>
+        {hasPosted ? 'Post' : 'Post my take'}
+      </button>
+    </form>
+  )
+
+  const card = ({ message: m, member }: (typeof takes)[number]) => {
+    const mine = m.user_id === userId
+    return (
+      <li key={m.id} className={mine ? 'take mine' : 'take'} style={member ? heatOf(member.option_id) : undefined}>
+        <p className="take-pick"><span className="side-dot" aria-hidden /> {member ? labels[member.option_id] : '…'}</p>
+        <p className="take-body">{m.body}</p>
+        <div className="take-foot">
+          <span className="take-who">{mine ? 'You' : member ? uname(member.pseudonym) : 'Guest'}</span>
+          {!mine && member && tapControl(m.user_id)}
+        </div>
+      </li>
+    )
+  }
 
   return (
     <section className="room">
-      <div className="room-head">
-        <div className="room-meta">
-          <span className={live ? 'dot live' : 'dot'} aria-hidden />
-          <b>{headcount}</b> in the room{live ? ' · live' : ' · connecting…'}
+      {!hasPosted && (
+        <div className="take-prompt">
+          <p className="eyebrow">You picked {myLabel}</p>
+          <h2 className="prompt small">Now back it up.</h2>
+          {form('take-form')}
         </div>
-      </div>
-
-      {others.length > 0 && (
-        <ul className="people" aria-label="Everyone in the room">
-          {(showAll ? others : others.slice(0, PEOPLE_LIMIT)).map((m) => (
-            <li key={m.user_id} className="person">
-              <span className="avatar" style={heatOf(m.option_id)} aria-hidden>{m.pseudonym[0]}</span>
-              <span className="person-text">
-                <span className="name">{uname(m.pseudonym)}</span>
-                <span className="badge" style={heatOf(m.option_id)}>{labels[m.option_id] ?? m.option_id}</span>
-              </span>
-              {tapControl(m.user_id)}
-            </li>
-          ))}
-          {others.length > PEOPLE_LIMIT && (
-            <li>
-              <button className="link" onClick={() => setShowAll((v) => !v)}>
-                {showAll ? 'Show fewer' : `Show all ${others.length}`}
-              </button>
-            </li>
-          )}
-        </ul>
       )}
-
-      <ol className="messages">
-        {messages.length === 0 && (
-          <li className="empty">
-            <p className="lede">
-              {otherSide > 0
-                ? `${otherSide} ${otherSide === 1 ? 'person disagrees' : 'people disagree'} with you. Say why ${myLabel} wins.`
-                : `Be first: say why ${myLabel} wins.`}
-            </p>
-          </li>
-        )}
-        {messages.map((m, i) => {
-          const member = members[m.user_id]
-          const mine = m.user_id === userId
-          const continued = i > 0 && messages[i - 1].user_id === m.user_id
-          return (
-            <li key={m.id} className={['message', mine ? 'mine' : '', continued ? 'continued' : ''].join(' ').trim()}>
-              {!continued && (
-                <span className="avatar" style={member ? heatOf(member.option_id) : undefined} aria-hidden>
-                  {(mine ? pseudonym : member?.pseudonym)?.[0] ?? '?'}
-                </span>
-              )}
-              <div className="bubble">
-                {!continued && (
-                  <div className="message-head">
-                    <span className="name">{mine ? 'You' : member ? uname(member.pseudonym) : 'Guest'}</span>
-                    {member && (
-                      <span className="badge" style={heatOf(member.option_id)}>
-                        {labels[member.option_id] ?? member.option_id}
-                      </span>
-                    )}
-                    {!mine && matched.has(m.user_id) && <span className="touch done matched">Matched 🔥</span>}
-                  </div>
-                )}
-                <p className="body">{m.body}</p>
-              </div>
-            </li>
-          )
-        })}
-        <div ref={bottomRef} />
-      </ol>
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      <form className="composer" onSubmit={send}>
-        <div className="composer-row">
-          <input
-            ref={inputRef}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
-            placeholder={`Why ${myLabel}? One sentence.`}
-            maxLength={MAX_LENGTH}
-            aria-label="Your message"
-            enterKeyHint="send"
-          />
-          <button type="submit" className="send" disabled={sending || !draft.trim()} aria-label="Send">
-            <span>Send</span> <span className="arrow" aria-hidden>→</span>
-          </button>
-        </div>
-        <p className="composer-note">
-          Public name <b>{uname(pseudonym)}</b> ·{' '}
-          <button type="button" className="link" onClick={onEditHandle}>
-            {handle ? `Private contact: @${handle}` : 'Add a private contact'}
-          </button>
-          {draft.length > 200 && ` · ${MAX_LENGTH - draft.length} left`}
-        </p>
-      </form>
+      {takes.length === 0 ? (
+        <p className="empty">No takes yet. Yours will be the first one everyone sees.</p>
+      ) : (
+        <>
+          {against.length > 0 && (
+            <>
+              <h3 className="feed-head">They disagree with you <span>{against.length}</span></h3>
+              <ul className="takes">{against.map(card)}</ul>
+            </>
+          )}
+          {withMe.length > 0 && (
+            <>
+              <h3 className="feed-head">On your side <span>{withMe.length}</span></h3>
+              <ul className="takes">{withMe.map(card)}</ul>
+            </>
+          )}
+        </>
+      )}
+
+      <p className="room-foot">
+        <span className={live ? 'dot live' : 'dot'} aria-hidden /> {voters} voted
+        {silent > 0 && ` · ${silent} haven't said why yet`}
+        {' · '}you're <b>{uname(pseudonym)}</b>{' · '}
+        <button type="button" className="link" onClick={onEditHandle}>
+          {handle ? `private contact @${handle}` : 'add a private contact'}
+        </button>
+      </p>
+
+      {hasPosted && form('composer')}
     </section>
   )
 }

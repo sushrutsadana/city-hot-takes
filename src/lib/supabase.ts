@@ -9,11 +9,19 @@ export const supabase = createClient(url ?? 'http://localhost', anonKey ?? 'miss
   auth: { persistSession: true, autoRefreshToken: true },
 })
 
-/** Reuse the stored guest session, or create a new anonymous one. */
-export async function ensureGuest(): Promise<string> {
-  const { data } = await supabase.auth.getSession()
-  if (data.session) return data.session.user.id
-  const { data: signIn, error } = await supabase.auth.signInAnonymously()
-  if (error || !signIn.user) throw error ?? new Error('Anonymous sign-in failed')
-  return signIn.user.id
+let guest: Promise<string> | null = null
+
+/**
+ * Reuse the stored guest session, or create a new anonymous one.
+ * The promise is shared, so two callers can never race into two different guest accounts.
+ */
+export function ensureGuest(): Promise<string> {
+  guest ??= (async () => {
+    const { data } = await supabase.auth.getSession()
+    if (data.session) return data.session.user.id
+    const { data: signIn, error } = await supabase.auth.signInAnonymously()
+    if (error || !signIn.user) throw error ?? new Error('Anonymous sign-in failed')
+    return signIn.user.id
+  })().catch((e) => { guest = null; throw e })
+  return guest
 }

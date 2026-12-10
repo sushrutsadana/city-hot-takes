@@ -189,7 +189,7 @@ export default function App() {
         <>
           <VoteScreen city={state.city} question={state.question} onVote={handleVote} />
           <p className="steps">
-            <b>Pick a side</b> <i>→</i> <b>say why</b> <i>→</i> <b>meet who disagrees</b>
+            <b>Pick a side</b> <i>→</i> <b>say why</b> <i>→</i> <b>be in touch</b>
           </p>
           <button className="how-btn" onClick={() => setSheet('how')}>How it works</button>
         </>
@@ -299,10 +299,10 @@ export default function App() {
       {city && (
         <aside className="desk" aria-label="About">
           <p className="eyebrow">One local argument a day</p>
-          <h2 className="prompt small">Pick a side. Say why. Meet who disagrees.</h2>
+          <h2 className="prompt small">An argument is the best way to connect with people.</h2>
           <p className="lede">
-            Every city gets one question at noon. Vote, back it up in one sentence, and tap anyone you'd like
-            to stay in touch with. Contacts are swapped only when the tap is mutual.
+            Every city gets one question at noon. Pick a side, say why in one sentence, and tap "Be in touch"
+            on anyone you'd like to keep talking to. Contacts are swapped only when the tap is mutual.
           </p>
           <div className="qr"><QRCodeSVG value={`${window.location.origin}/${city.id}`} size={180} marginSize={2} /></div>
           <p className="desk-note">Scan to play {city.name} on your phone</p>

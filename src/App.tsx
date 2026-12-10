@@ -11,13 +11,15 @@ import { flavorFor, flavorStyle } from './lib/flavor'
 import { VoteScreen } from './components/VoteScreen'
 import { TallyCard } from './components/TallyCard'
 import { Room } from './components/Room'
-import { MatchBanners } from './components/MatchBanners'
+import { MatchBanners, MatchMoment } from './components/MatchBanners'
 import { HandleForm } from './components/HandleForm'
 import { Invite } from './components/Invite'
 import { CitySwitcher } from './components/CitySwitcher'
 
 /** An explicit city in the path (/toronto, /london, ...) always wins. */
 const citySlug = window.location.pathname.split('/')[1]?.toLowerCase() || null
+
+const CELEBRATED = 'hot-takes-celebrated-matches'
 
 type State =
   | { status: 'loading' }
@@ -34,6 +36,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [taps, setTaps] = useState<string[]>([])
   const [matches, setMatches] = useState<Match[]>([])
+  const [moment, setMoment] = useState<Match | null>(null)
   const [sheet, setSheet] = useState<Sheet>(null)
   // A tap waiting on the "add a handle?" prompt.
   const [pendingTap, setPendingTap] = useState<string | null>(null)
@@ -88,6 +91,13 @@ export default function App() {
       const [myTaps, myMatches] = await Promise.all([getMyTaps(questionId), getMatches(questionId)])
       setTaps(myTaps)
       setMatches(myMatches)
+      // Celebrate each mutual match once per device, even if it happened while the page was closed.
+      const seen: string[] = JSON.parse(localStorage.getItem(CELEBRATED) ?? '[]')
+      const fresh = myMatches.find((m) => !seen.includes(`${questionId}:${m.user_id}`))
+      if (fresh) {
+        localStorage.setItem(CELEBRATED, JSON.stringify([...seen, `${questionId}:${fresh.user_id}`]))
+        setMoment(fresh)
+      }
     } catch { /* keep the last state */ }
   }, [questionId])
 
@@ -263,6 +273,8 @@ export default function App() {
           </div>
         </div>
       )}
+      {moment && <MatchMoment match={moment} onClose={() => setMoment(null)} />}
+
       {city && (
         <aside className="desk" aria-label="About">
           <p className="eyebrow">One local argument a day</p>

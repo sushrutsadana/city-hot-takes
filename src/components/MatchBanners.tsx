@@ -31,3 +31,24 @@ export function MatchBanners({ matches }: { matches: Match[] }) {
     </ul>
   )
 }
+
+/** The payoff: a full-screen moment the first time a tap turns out to be mutual. */
+export function MatchMoment({ match, onClose }: { match: Match; onClose: () => void }) {
+  return (
+    <div className="moment" role="dialog" aria-modal="true" aria-label="It's mutual">
+      <p className="moment-flame" aria-hidden>🔥</p>
+      <h2 className="moment-title">It's mutual</h2>
+      <p className="moment-sub">You and <b>{uname(match.pseudonym)}</b> both tapped "Be in touch".</p>
+      {match.handle && match.handle_type ? (
+        <a className="moment-contact" href={profileUrl(match.handle_type, match.handle)} target="_blank" rel="noopener noreferrer">
+          <span>{NETWORK[match.handle_type]}</span>
+          <b>@{match.handle}</b>
+        </a>
+      ) : (
+        <p className="moment-sub">They haven't added a private contact yet. It will appear at the top of the room when they do.</p>
+      )}
+      <p className="moment-note">Only the two of you can see this.</p>
+      <button className="moment-close" onClick={onClose}>Back to the debate</button>
+    </div>
+  )
+}

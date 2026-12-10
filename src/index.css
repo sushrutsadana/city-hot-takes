@@ -349,3 +349,5 @@ p.consent b { color: var(--on-surface); }
 .card.tally { padding: 14px; }
 .card.tally .prompt.small { font-size: 1.15rem; margin-bottom: 10px; }
 .card.tally .bar { min-height: 32px; font-size: 0.88rem; }
+.consent { display: block; }
+.consent b { color: var(--on-surface); }

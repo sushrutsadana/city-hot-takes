@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getMessages, getRoom, postMessage, type Member, type Message, type Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
+import { uname } from '../lib/username'
 
 const MAX_LENGTH = 280
 const PEOPLE_LIMIT = 4
@@ -151,7 +152,7 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
             <li key={m.user_id} className="person">
               <span className="avatar" style={heatOf(m.option_id)} aria-hidden>{m.pseudonym[0]}</span>
               <span className="person-text">
-                <span className="name">{m.pseudonym}</span>
+                <span className="name">{uname(m.pseudonym)}</span>
                 <span className="badge" style={heatOf(m.option_id)}>{labels[m.option_id] ?? m.option_id}</span>
               </span>
               {tapControl(m.user_id)}
@@ -191,7 +192,7 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
               <div className="bubble">
                 {!continued && (
                   <div className="message-head">
-                    <span className="name">{mine ? 'You' : member?.pseudonym ?? 'Guest'}</span>
+                    <span className="name">{mine ? 'You' : member ? uname(member.pseudonym) : 'Guest'}</span>
                     {member && (
                       <span className="badge" style={heatOf(member.option_id)}>
                         {labels[member.option_id] ?? member.option_id}
@@ -226,8 +227,10 @@ export function Room({ question, userId, pseudonym, handle, onEditHandle, myOpti
           </button>
         </div>
         <p className="composer-note">
-          You're <b>{pseudonym ?? '…'}</b> ·{' '}
-          <button type="button" className="link" onClick={onEditHandle}>{handle ? `@${handle}` : 'Add your handle'}</button>
+          Public name <b>{uname(pseudonym)}</b> ·{' '}
+          <button type="button" className="link" onClick={onEditHandle}>
+            {handle ? `Private contact: @${handle}` : 'Add a private contact'}
+          </button>
           {draft.length > 200 && ` · ${MAX_LENGTH - draft.length} left`}
         </p>
       </form>

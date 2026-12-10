@@ -49,10 +49,10 @@ export function HandleForm({ profile, submitLabel, skipLabel, onSaved, onSkip }:
       </div>
       <input
         value={handle} onChange={(e) => setHandle(e.target.value)} maxLength={60} autoFocus
-        placeholder="your handle" aria-label="Your handle" autoCapitalize="none" autoCorrect="off"
+        placeholder={`your ${TYPES.find((t) => t.id === type)?.label} username`} aria-label="Your username on that network" autoCapitalize="none" autoCorrect="off"
       />
       <p className="consent">
-        By saving, you agree to share this handle <b>only</b> with people you tap who also tap you back.
+        By saving, you agree to share this only with people you tap who also tap you back.
         It never appears in the room.
       </p>
       {error && <p className="error" role="alert">{error}</p>}

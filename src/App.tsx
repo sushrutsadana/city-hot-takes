@@ -5,6 +5,7 @@ import {
   type Match, type Profile, type Question, type Tally,
 } from './lib/api'
 import { chooseCity, lookupGeo } from './lib/geo'
+import { uname } from './lib/username'
 import { flavorFor, flavorStyle } from './lib/flavor'
 import { VoteScreen } from './components/VoteScreen'
 import { TallyCard } from './components/TallyCard'
@@ -208,11 +209,14 @@ export default function App() {
           <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow">Before you tap</p>
             <h2 className="prompt small">Where can they find you if they tap back?</h2>
-            <p className="lede">Your tap stays private. They aren't notified and never see who tapped.</p>
+            <p className="lede">
+              Your tap stays private: they aren't notified and never see who tapped. The room only knows you
+              as <b>{uname(profile?.pseudonym)}</b>.
+            </p>
             <HandleForm
               profile={profile}
               submitLabel="Save & tap"
-              skipLabel="Tap without a handle"
+              skipLabel="Tap without one"
               onSaved={resolvePendingTap}
               onSkip={resolvePendingTap}
             />
@@ -223,12 +227,16 @@ export default function App() {
       {sheet === 'handle' && (
         <div className="sheet-backdrop" onClick={() => setSheet(null)}>
           <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <p className="eyebrow">Your handle · private</p>
+            <p className="eyebrow">Private contact</p>
             <h2 className="prompt small">Where should a match find you?</h2>
+            <p className="lede">
+              Everyone in the room sees your public name, <b>{uname(profile?.pseudonym)}</b>. This is separate:
+              only someone you match with ever sees it.
+            </p>
             <HandleForm
               key={profile?.handle ?? 'none'}
               profile={profile}
-              submitLabel="Save handle"
+              submitLabel="Save private contact"
               skipLabel="Cancel"
               onSaved={async () => { setSheet(null); await refreshProfile() }}
               onSkip={() => setSheet(null)}

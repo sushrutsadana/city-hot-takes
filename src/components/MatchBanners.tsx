@@ -1,4 +1,5 @@
 import type { Match } from '../lib/api'
+import { uname } from '../lib/username'
 
 const NETWORK = { instagram: 'Instagram', linkedin: 'LinkedIn', x: 'X' } as const
 
@@ -16,13 +17,13 @@ export function MatchBanners({ matches }: { matches: Match[] }) {
     <ul className="match-list" aria-live="polite">
       {matches.map((m) => (
         <li key={m.user_id} className="match">
-          <span className="match-title">It's mutual 🔥 {m.pseudonym}</span>
+          <span className="match-title">It's mutual 🔥 {uname(m.pseudonym)}</span>
           {m.handle && m.handle_type ? (
             <a href={profileUrl(m.handle_type, m.handle)} target="_blank" rel="noopener noreferrer">
               {NETWORK[m.handle_type]} · @{m.handle}
             </a>
           ) : (
-            <span className="muted">They haven't added a handle yet. It'll appear here when they do.</span>
+            <span className="muted">They haven't added a private contact yet. It'll appear here when they do.</span>
           )}
           <span className="match-note">Private. Only the two of you can see this.</span>
         </li>

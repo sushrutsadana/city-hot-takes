@@ -13,14 +13,13 @@ function apply(theme: Theme) {
 export function initTheme() {
   const params = new URLSearchParams(window.location.search)
   const asked = params.get('theme') as Theme | null
-  const stored = localStorage.getItem(KEY) as Theme | null
-  let current: Theme = asked && THEMES.includes(asked) ? asked : stored && THEMES.includes(stored) ? stored : DEFAULT
-  if (asked && THEMES.includes(asked)) localStorage.setItem(KEY, asked)
+  // Cream unless the URL asks for another look. Nothing is remembered, so nobody gets stuck on a test theme.
+  let current: Theme = asked && THEMES.includes(asked) ? asked : DEFAULT
+  localStorage.removeItem(KEY)
   apply(current)
 
-  // The switcher is a design aid: only on localhost or with ?themes in the URL.
-  const local = ['localhost', '127.0.0.1'].includes(window.location.hostname) || /^192\.168\./.test(window.location.hostname)
-  if (!local && !params.has('themes')) return
+  // The switcher is a design aid: only with ?themes in the URL.
+  if (!params.has('themes')) return
   const bar = document.createElement('div')
   bar.className = 'theme-switch'
   for (const theme of THEMES) {
@@ -29,7 +28,6 @@ export function initTheme() {
     button.className = theme === current ? 'on' : ''
     button.onclick = () => {
       current = theme
-      localStorage.setItem(KEY, theme)
       apply(theme)
       bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === button))
     }

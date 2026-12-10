@@ -1,0 +1,15 @@
+{
+  "name": "City Hot Takes",
+  "short_name": "Hot Takes",
+  "description": "One local debate a day in every city. Vote, defend your pick, privately swap handles.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131212",
+  "theme_color": "#131212",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

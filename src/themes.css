@@ -1,0 +1,57 @@
+/* Theme options. index.css holds the default; these only override its tokens.
+   Pick one with ?theme=cream | daylight | sunset | midnight, or the switcher shown on localhost. */
+
+html[data-theme='cream'] {
+  --neutral: #FFF7EC; --surface: #FFFFFF; --surface-raised: #FFF0DC;
+  --outline: rgba(40, 20, 0, 0.12); --outline-strong: rgba(40, 20, 0, 0.22);
+  --on-surface: #1F1410; --muted: #6F6259;
+  --primary: #D9300A; --on-primary: #FFFFFF; --secondary: #B45309; --error: #B42318;
+  --flame: linear-gradient(90deg, #FF6B1A, #C1121F);
+  --page: radial-gradient(120% 55% at 50% -10%, #FFD9B0, transparent 65%), #FFF7EC;
+  color-scheme: light;
+}
+
+html[data-theme='daylight'] {
+  --neutral: #FAFAF8; --surface: #FFFFFF; --surface-raised: #F2F1EE;
+  --outline: rgba(0, 0, 0, 0.10); --outline-strong: rgba(0, 0, 0, 0.20);
+  --on-surface: #141414; --muted: #63605C;
+  --primary: #E0260B; --on-primary: #FFFFFF; --secondary: #C2410C; --error: #B42318;
+  --flame: linear-gradient(90deg, #141414, #141414);
+  --page: #FAFAF8;
+  color-scheme: light;
+}
+
+html[data-theme='sunset'] {
+  --neutral: #FFE9D2; --surface: #FFFAF3; --surface-raised: #FFEFD9;
+  --outline: rgba(120, 40, 0, 0.16); --outline-strong: rgba(120, 40, 0, 0.28);
+  --on-surface: #2A1206; --muted: #7A5A47;
+  --primary: #C2260A; --on-primary: #FFFFFF; --secondary: #A63C06; --error: #A5200F;
+  --flame: linear-gradient(90deg, #E8480C, #A60F1B);
+  --page: linear-gradient(180deg, #FFD08A 0%, #FFB98A 22%, #FFE9D2 60%) fixed;
+  color-scheme: light;
+}
+
+html[data-theme='cream'] body,
+html[data-theme='daylight'] body,
+html[data-theme='sunset'] body { background: var(--page); color: var(--on-surface); }
+
+/* Light themes: soft drop shadows instead of glows, and a lighter sheet scrim. */
+html[data-theme='cream'] .card, html[data-theme='daylight'] .card, html[data-theme='sunset'] .card,
+html[data-theme='cream'] .city, html[data-theme='daylight'] .city, html[data-theme='sunset'] .city,
+html[data-theme='cream'] .option, html[data-theme='daylight'] .option, html[data-theme='sunset'] .option {
+  box-shadow: 0 1px 2px rgba(60, 30, 0, 0.06), 0 8px 24px rgba(60, 30, 0, 0.07);
+}
+html[data-theme='cream'] .sheet-backdrop, html[data-theme='daylight'] .sheet-backdrop,
+html[data-theme='sunset'] .sheet-backdrop { background: rgba(40, 20, 0, 0.35); }
+
+/* Switcher: localhost and ?themes only. */
+.theme-switch {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 50;
+  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: #141414; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.theme-switch button {
+  border: 0; border-radius: 999px; padding: 8px 12px; font: 700 12px/1 system-ui, sans-serif;
+  background: transparent; color: #cfcfcf; cursor: pointer;
+}
+.theme-switch button.on { background: #fff; color: #141414; }

@@ -440,3 +440,18 @@ p.consent b { color: var(--on-surface); }
 .moment-contact b { font-size: 1.5rem; overflow-wrap: anywhere; }
 .moment-note { margin: 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); }
 .moment-close { margin-top: 14px; height: 52px; padding: 0 26px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+/* Denser feed with one-level replies */
+.take { padding: 12px 14px; }
+.take-pick { justify-content: flex-start; margin-bottom: 4px; }
+.take-pick .take-who { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.8rem; }
+.take-body { font-size: 1.05rem; margin-bottom: 8px; }
+.take-foot { margin-top: 2px; }
+.take-foot .link { font-size: 0.85rem; font-weight: 700; }
+.take .touch { height: 34px; padding: 0 14px; font-size: 0.82rem; background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.take .touch:hover:not(.done) { background: var(--primary); color: var(--on-primary); }
+.replies { list-style: none; margin: 0 0 8px; padding: 8px 0 0 10px; border-left: 2px solid var(--outline-strong); display: grid; gap: 6px; font-size: 0.92rem; line-height: 1.35; }
+.replies li { display: flex; gap: 8px; align-items: baseline; }
+.replies .side-dot { width: 8px; height: 8px; flex: none; }
+.replies b { font-weight: 700; margin-right: 4px; font-size: 0.82rem; color: var(--muted); }
+.link.more { align-self: flex-start; font-size: 0.88rem; font-weight: 700; }

@@ -4,16 +4,19 @@ import { getMessages, getRoom, postMessage, type Member, type Message, type Ques
 import { heatStyle } from '../lib/heat'
 
 const MAX_LENGTH = 280
+const ROSTER_LIMIT = 8
 
 type Props = {
   question: Question
   userId: string
+  pseudonym: string | null
+  myOptionId: string
   tapped: Set<string>
   matched: Set<string>
   onTap: (userId: string) => Promise<void>
 }
 
-export function Room({ question, userId, tapped, matched, onTap }: Props) {
+export function Room({ question, userId, pseudonym, myOptionId, tapped, matched, onTap }: Props) {
   const [members, setMembers] = useState<Record<string, Member>>({})
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -21,6 +24,7 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const membersRef = useRef(members)
   membersRef.current = members
 
@@ -32,6 +36,17 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
     () => Object.fromEntries(question.options.map((o, i) => [o.id, i])),
     [question],
   )
+  const heatOf = (optionId: string) => heatStyle(heatIndex[optionId] ?? 0, question.options.length)
+
+  function tapControl(id: string) {
+    if (matched.has(id)) return <span className="touch done matched">Matched 🔥</span>
+    if (tapped.has(id)) return <span className="touch done">Tapped · private</span>
+    return (
+      <button className="touch" onClick={() => onTap(id).catch((e) => setError(e.message))}>
+        Be in touch
+      </button>
+    )
+  }
 
   const refreshRoom = useCallback(async () => {
     try {
@@ -104,46 +119,92 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
     }
   }
 
-  const headcount = Object.keys(members).length
+  function startWith(text: string) {
+    setDraft(text)
+    inputRef.current?.focus()
+  }
+
+  // Others first, newest voters last; you are always shown at the front.
+  const roster = useMemo(() => {
+    const others = Object.values(members).filter((m) => m.user_id !== userId)
+    const me = members[userId]
+    return me ? [me, ...others] : others
+  }, [members, userId])
+  const headcount = roster.length
+  const myLabel = labels[myOptionId] ?? 'my pick'
+  const sameSide = roster.filter((m) => m.user_id !== userId && m.option_id === myOptionId).length
+  const otherSide = roster.filter((m) => m.user_id !== userId && m.option_id !== myOptionId).length
 
   return (
     <section className="room">
-      <div className="room-meta">
-        <span className={live ? 'dot live' : 'dot'} aria-hidden />
-        {headcount} in the room{live ? ' · live' : ' · connecting…'}
+      <div className="room-head">
+        <div className="room-meta">
+          <span className={live ? 'dot live' : 'dot'} aria-hidden />
+          <b>{headcount}</b> in the room{live ? ' · live' : ' · connecting…'}
+        </div>
+        <ul className="roster" aria-label="Who's here">
+          {roster.slice(0, ROSTER_LIMIT).map((m) => (
+            <li key={m.user_id} className="avatar" style={heatOf(m.option_id)} title={`${m.pseudonym} · ${labels[m.option_id]}`}>
+              {m.pseudonym[0]}
+            </li>
+          ))}
+          {headcount > ROSTER_LIMIT && <li className="avatar more">+{headcount - ROSTER_LIMIT}</li>}
+        </ul>
       </div>
+
+      {roster.length > 1 && (
+        <ul className="people" aria-label="Everyone in the room">
+          {roster.filter((m) => m.user_id !== userId).map((m) => (
+            <li key={m.user_id} className="person">
+              <span className="avatar" style={heatOf(m.option_id)} aria-hidden>{m.pseudonym[0]}</span>
+              <span className="person-text">
+                <span className="name">{m.pseudonym}</span>
+                <span className="badge" style={heatOf(m.option_id)}>{labels[m.option_id] ?? m.option_id}</span>
+              </span>
+              {tapControl(m.user_id)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ol className="messages">
         {messages.length === 0 && (
           <li className="empty">
-            Nobody has posted yet. Be first: defend your pick in one sentence.
+            <p className="empty-title">
+              {headcount <= 1 ? 'You\'re first in.' : `${headcount} people voted. Nobody's said why.`}
+            </p>
+            <p className="lede">
+              {otherSide > 0
+                ? `${otherSide} ${otherSide === 1 ? 'person' : 'people'} disagree with you${sameSide > 0 ? ` and ${sameSide} ${sameSide === 1 ? 'has' : 'have'} your back` : ''}. Say why ${myLabel} wins.`
+                : `Defend ${myLabel} in one sentence. Everyone who votes lands here.`}
+            </p>
           </li>
         )}
-        {messages.map((m) => {
+        {messages.map((m, i) => {
           const member = members[m.user_id]
           const mine = m.user_id === userId
+          const continued = i > 0 && messages[i - 1].user_id === m.user_id
           return (
-            <li key={m.id} className={mine ? 'message mine' : 'message'}>
-              <div className="message-head">
-                <span className="name">{mine ? 'You' : member?.pseudonym ?? 'Guest'}</span>
-                {member && (
-                  <span className="badge" style={heatStyle(heatIndex[member.option_id] ?? 0, question.options.length)}>
-                    {labels[member.option_id] ?? member.option_id}
-                  </span>
+            <li key={m.id} className={['message', mine ? 'mine' : '', continued ? 'continued' : ''].join(' ').trim()}>
+              {!continued && (
+                <span className="avatar" style={member ? heatOf(member.option_id) : undefined} aria-hidden>
+                  {(mine ? pseudonym : member?.pseudonym)?.[0] ?? '?'}
+                </span>
+              )}
+              <div className="bubble">
+                {!continued && (
+                  <div className="message-head">
+                    <span className="name">{mine ? 'You' : member?.pseudonym ?? 'Guest'}</span>
+                    {member && (
+                      <span className="badge" style={heatOf(member.option_id)}>
+                        {labels[member.option_id] ?? member.option_id}
+                      </span>
+                    )}
+                    {!mine && member && tapControl(m.user_id)}
+                  </div>
                 )}
-                {!mine && member && (
-                  matched.has(m.user_id) ? (
-                    <span className="touch done">Matched</span>
-                  ) : tapped.has(m.user_id) ? (
-                    <span className="touch done">Tapped</span>
-                  ) : (
-                    <button className="touch" onClick={() => onTap(m.user_id).catch((e) => setError(e.message))}>
-                      Be in touch
-                    </button>
-                  )
-                )}
+                <p className="body">{m.body}</p>
               </div>
-              <p className="body">{m.body}</p>
             </li>
           )
         })}
@@ -153,16 +214,35 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
       {error && <p className="error" role="alert">{error}</p>}
 
       <form className="composer" onSubmit={send}>
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
-          placeholder="Defend your pick in one sentence."
-          maxLength={MAX_LENGTH}
-          aria-label="Your message"
-          enterKeyHint="send"
-        />
-        <span className="count">{MAX_LENGTH - draft.length}</span>
-        <button type="submit" disabled={sending || !draft.trim()}>Send</button>
+        {draft === '' && (
+          <div className="starters" aria-label="Starters">
+            <button type="button" className="starter" onClick={() => startWith(`${myLabel}, because `)}>{myLabel}, because…</button>
+            <button type="button" className="starter" onClick={() => startWith('Unpopular opinion: ')}>Unpopular opinion:</button>
+            <button type="button" className="starter" onClick={() => startWith('Change my mind: ')}>Change my mind:</button>
+          </div>
+        )}
+        <div className="composer-row">
+          {pseudonym && (
+            <span className="avatar me" style={heatOf(myOptionId)} title={`You're ${pseudonym}`} aria-hidden>
+              {pseudonym[0]}
+            </span>
+          )}
+          <input
+            ref={inputRef}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
+            placeholder={`Why ${myLabel}? One sentence.`}
+            maxLength={MAX_LENGTH}
+            aria-label="Your message"
+            enterKeyHint="send"
+          />
+          <button type="submit" className="send" disabled={sending || !draft.trim()} aria-label="Send">
+            <span>Send</span> <span className="arrow" aria-hidden>→</span>
+          </button>
+        </div>
+        <p className="composer-note">
+          Posting as <b>{pseudonym ?? '…'}</b>{draft.length > 200 && ` · ${MAX_LENGTH - draft.length} left`}
+        </p>
       </form>
     </section>
   )

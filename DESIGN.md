@@ -1,61 +1,65 @@
 ---
 version: alpha
 name: City Hot Takes
-description: Late-night hot-sauce-interview energy for a daily city debate. Dark, smoky surfaces, a five-step heat scale, loud condensed headlines.
+description: A black-void interview set with one warm light on the question. Loud condensed headlines, calm clean body text, a heat scale that gets hotter down the list.
 colors:
-  primary: "#FF5A1F"
-  on-primary: "#140A05"
-  secondary: "#FFB627"
-  tertiary: "#F0361D"
-  neutral: "#0E0B0A"
-  surface: "#1A1412"
-  surface-raised: "#241B18"
-  outline: "#3A2C27"
-  on-surface: "#FFF4EA"
-  on-surface-muted: "#B8A49A"
-  error: "#FF8A7A"
+  primary: "#FF4D1C"
+  on-primary: "#131212"
+  secondary: "#FFB020"
+  neutral: "#131212"
+  surface: "#1D1B1A"
+  surface-raised: "#272423"
+  outline: "rgba(255,255,255,0.12)"
+  outline-strong: "rgba(255,255,255,0.22)"
+  on-surface: "#F7F3EE"
+  on-surface-muted: "#A69E97"
+  error: "#FF7A6B"
   heat:
     1: "#FFD23F"
     2: "#FFA41B"
     3: "#FF6B1A"
     4: "#F0361D"
-    5: "#B5121B"
+    5: "#C1121F"
 typography:
-  headline-display:
+  display-xl:
     fontFamily: Anton
-    fontSize: 2.4rem
+    fontSize: 3.6rem
     fontWeight: 400
-    lineHeight: 1.02
+    lineHeight: 0.98
+    letterSpacing: 0.005em
+  display-md:
+    fontFamily: Anton
+    fontSize: 1.6rem
+    fontWeight: 400
+    lineHeight: 1.05
     letterSpacing: 0.01em
-  headline-md:
+  wordmark:
     fontFamily: Anton
-    fontSize: 1.35rem
-    fontWeight: 400
-    lineHeight: 1.1
-    letterSpacing: 0.02em
+    fontSize: 1.1rem
+    letterSpacing: 0.06em
   body-md:
     fontFamily: Inter
     fontSize: 1rem
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.5
   body-sm:
     fontFamily: Inter
     fontSize: 0.875rem
     fontWeight: 400
-    lineHeight: 1.4
+    lineHeight: 1.45
   label-caps:
     fontFamily: Inter
-    fontSize: 0.72rem
-    fontWeight: 800
-    letterSpacing: 0.12em
+    fontSize: 0.7rem
+    fontWeight: 700
+    letterSpacing: 0.14em
   label-md:
     fontFamily: Inter
-    fontSize: 0.9rem
-    fontWeight: 700
+    fontSize: 0.95rem
+    fontWeight: 600
 rounded:
-  sm: 8px
-  md: 12px
-  lg: 18px
+  sm: 10px
+  md: 14px
+  lg: 20px
   full: 999px
 spacing:
   xs: 4px
@@ -63,61 +67,49 @@ spacing:
   md: 12px
   lg: 16px
   xl: 24px
+  xxl: 40px
 motion:
   state-change:
-    duration: 160ms
+    duration: 150ms
     timingFunction: ease-out
   surface-enter:
-    duration: 240ms
+    duration: 260ms
     timingFunction: cubic-bezier(0.2, 0.8, 0.2, 1)
 components:
   button-primary:
+    backgroundColor: "{colors.on-surface}"
+    textColor: "{colors.neutral}"
+    typography: "{typography.label-md}"
+    rounded: "{rounded.full}"
+    height: 52px
+  button-accent:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    height: 50px
+    rounded: "{rounded.full}"
+    height: 52px
   option-card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
     typography: "{typography.label-md}"
-    rounded: "{rounded.lg}"
-    height: 60px
+    rounded: "{rounded.md}"
+    height: 64px
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.lg}"
-    padding: 16px
-  message-mine:
-    backgroundColor: "{colors.surface-raised}"
+    padding: 20px
+  city-switch:
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
-    rounded: "{rounded.md}"
+    typography: "{typography.label-md}"
+    rounded: "{rounded.full}"
+    height: 40px
   vote-badge:
     backgroundColor: "{colors.heat.1}"
     textColor: "{colors.on-primary}"
     typography: "{typography.label-caps}"
     rounded: "{rounded.full}"
-  vote-badge-heat-2:
-    backgroundColor: "{colors.heat.2}"
-    textColor: "{colors.on-primary}"
-  vote-badge-heat-3:
-    backgroundColor: "{colors.heat.3}"
-    textColor: "{colors.on-primary}"
-  vote-badge-heat-4:
-    backgroundColor: "{colors.heat.4}"
-    textColor: "{colors.on-primary}"
-  vote-badge-heat-5:
-    backgroundColor: "{colors.heat.5}"
-    textColor: "{colors.on-surface}"
-  error-text:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.error}"
-  accent-text:
-    backgroundColor: "{colors.neutral}"
-    textColor: "{colors.secondary}"
-  hot-text:
-    backgroundColor: "{colors.neutral}"
-    textColor: "{colors.tertiary}"
   muted-text:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface-muted}"
@@ -129,54 +121,64 @@ components:
 
 ## Overview
 
-A daily city debate styled like a late-night hot-sauce interview set: a dark, smoky room, a lineup of sauces getting hotter, and big loud captions. The mood is playful heat, not danger. It borrows the energy of hot-wing interview shows only; it uses no show names, logos, characters or artwork.
+The set is a black void with one warm light aimed at the question. That is the whole trick borrowed from hot-wing interview shows: everything around the subject disappears, so the subject reads loud. The second influence is calm, modern SaaS marketing (Clay and its peers): lots of air, one clean body typeface, hairline borders instead of boxes, pill buttons with an arrow, and almost no decoration. Heat shows up only where it means something: the answer scale.
 
-Every screen should feel like a phone held up in a dim bar: dark background, glowing accents, thumb-sized targets.
+No show names, logos, wing imagery or host likeness anywhere.
+
+## Why this direction
+
+- **Research.** The Hot Ones wordmark is custom lettering, not a released font; Anton and Bebas Neue are the usual free stand-ins. Its set is a black curtain, a plain table and lighting tuned for faces. Clay's site is airy cream-or-dark canvases, one grotesk for body (Inter in most teardowns), rounded surfaces, and an arrow on every call to action.
+- **Translation.** Charcoal background with a warm key light, not pitch black and not warm brown. Anton for display only. Inter for everything read or typed. One accent. Borders at 10% white. Glow is reserved for the chosen answer and the live dot.
 
 ## Colors
 
-- **Neutral (#0E0B0A):** smoky black page background, with a faint warm radial glow behind the top of the page.
-- **Surface (#1A1412) and Surface raised (#241B18):** cards and your own messages.
-- **Primary flame (#FF5A1F):** the one action color: Send, Save, active tab, "Be in touch". Text on it is near-black (#140A05) for contrast.
-- **Heat scale (heat.1 to heat.5):** yellow, amber, orange, red, deep chili. Answer options are a lineup that gets hotter down the list: option 1 is heat.1, the last option is heat.5. Vote badges, tally bars and option chips all use the option's heat color, so a badge in the room matches the bar in the tally.
-- **On-surface (#FFF4EA) and muted (#B8A49A):** warm off-white text and secondary text.
+- **Neutral (#131212):** a soft charcoal, not pitch black, so the page reads as a lit room rather than a void. A warm radial key light at the top, a faint amber glow bottom-right, nothing else.
+- **Surface (#1D1B1A) and raised (#272423):** cards and your own messages. They separate from the void by tone, not by shadow.
+- **Outline (12% white, 22% on hover/focus):** hairlines everywhere, never a coloured border except on the chosen answer.
+- **Primary flame (#FF4D1C):** actions that move you forward (Send, Save, Be in touch) and the selected tab. Text on it is black.
+- **Heat scale (heat.1 to heat.5):** yellow to deep chili. Answer options are a lineup that gets hotter down the list. Badges, tally fills and option chips all take the option's heat colour, so a badge in the room matches its bar in the tally.
+- **On-surface (#F5F2EE) and muted (#9A948E):** near-white and grey text. No warm tint on body text.
 
 ## Typography
 
-- **Anton** for headlines and the question prompt, set in uppercase. Condensed and loud, like a caption on a TV lower third.
-- **Inter** for everything people read or type: messages, hints, forms.
-- **Label caps** (Inter 800, wide tracking) for eyebrows such as "TODAY'S HOT TAKE" and for badges.
+- **Anton, uppercase, tight** for the question, section headlines and the wordmark. Sized with clamp so a question fills the width of a phone at two or three lines, like a lower-third caption.
+- **Inter** for everything else, at 16px minimum in inputs so iOS does not zoom.
+- **Label caps** (Inter 700, wide tracking, muted grey) for eyebrows such as "TORONTO · TODAY" and for badges.
 
 ## Layout
 
-Single column, max 520px, 16px gutters, safe-area padding at the bottom for the composer. Vertical rhythm uses the 4/8/12/16/24 spacing scale. Tap targets are at least 44px tall; options are 60px.
+Single column, max 560px, 20px gutters, generous vertical rhythm (24px between sections, 40px above the question). Safe-area padding under the composer.
 
-## Elevation & Depth
+- **Header:** wordmark on the left, a pill city switcher on the right. The switcher shows the current city name with a chevron and opens a sheet listing every city with today's prompt beneath each.
+- **Landing:** the visitor's city is chosen for them from their IP (Vercel geo headers) with a timezone fallback, then Toronto. The URL path (`/london`) still overrides. There is no separate city-picker page.
 
-Depth comes from light, not shadows: surfaces are slightly lighter than the background, and the primary or heat color glows softly (a colored box-shadow at low opacity) on the chosen option and the live dot.
+## Elevation and depth
+
+Flat by default. Depth comes from tone steps and hairlines. The chosen answer, the live dot and a fresh match get a soft coloured glow; nothing else does.
 
 ## Shapes
 
-Generous rounding: 18px on cards and options, 12px on inputs and buttons, full pills for badges, tabs and the "Be in touch" chip. Heat chips are circles.
+Pills for buttons, tabs, badges and the switcher. 14px on inputs and options, 20px on cards. Heat chips are circles.
 
-## Motion & Micro-interaction
+## Motion
 
-Short and snappy: 160ms state changes, 240ms for new messages and sheets sliding in. Tally bars animate their width. The live dot pulses slowly. Respect reduced-motion settings.
+150ms state changes, 260ms for sheets and new messages. Tally bars animate their width. The live dot pulses slowly. Reduced-motion turns all of it off.
 
-## Voice & Content Strategy
+## Voice
 
-Short, punchy, local. Questions are opinions people will defend. Microcopy is direct: "Defend your pick in one sentence." Privacy copy is plain and reassuring: one-way taps are never revealed.
+Short, local, a little cocky. "Defend your pick in one sentence." Privacy copy is plain: one-way taps are never revealed.
 
 ## Components
 
-- **Option card:** surface background, numbered heat chip on the left in the option's heat color, label in label-md. Pressing lights the border in that heat color.
-- **Tally bar:** surface-raised track; the fill uses the option's heat color; your pick is outlined in primary.
-- **Vote badge:** pill in the voter's option heat color with near-black text (white on heat.5).
-- **Composer:** sticky at the bottom, dark input with a flame Send button.
+- **Option card:** surface, hairline, numbered heat chip left, label in label-md, arrow-right on the far right that lights up on hover. Selecting lights the border in that option's heat colour.
+- **Tally bar:** raised track, heat-coloured fill, your pick outlined in white.
+- **City switcher:** pill, city name + chevron, opens a bottom sheet of cities.
+- **Composer:** sticky, dark input, flame Send pill with an arrow.
 
 ## Do's and Don'ts
 
-- Do keep the flame primary for actions only; heat colors are for answers.
-- Do keep body text in Inter at 16px or larger in inputs, so iOS doesn't zoom.
-- Don't use any hot-sauce show's logo, name, wing imagery or host likeness.
-- Don't put white text on yellow or amber heat colors; use near-black.
+- Do keep flame for actions only; heat colours are for answers.
+- Do leave empty space. If a screen feels busy, remove a border before adding one.
+- Don't go to pitch black; the charcoal plus the key light is what keeps the room inviting.
+- Don't put white text on yellow or amber heat colours; use black.
+- Don't reference any hot-sauce show by name, logo, wing imagery or host likeness.

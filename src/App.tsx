@@ -1,37 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ensureGuest, isConfigured } from './lib/supabase'
 import {
-  castVote, getActiveQuestion, getCities, getTodaysPrompts, type City, getMatches, getMyProfile, getMyTaps, getMyVote, getTally, tap,
+  castVote, getActiveQuestion, getCities, type City, getMatches, getMyProfile, getMyTaps, getMyVote, getTally, tap,
   type Match, type Profile, type Question, type Tally,
 } from './lib/api'
+import { chooseCity, lookupGeo } from './lib/geo'
 import { VoteScreen } from './components/VoteScreen'
 import { TallyCard } from './components/TallyCard'
 import { Room } from './components/Room'
-import { Matches } from './components/Matches'
+import { MatchBanners } from './components/MatchBanners'
 import { HandleForm } from './components/HandleForm'
 import { Invite } from './components/Invite'
-import { CityPicker } from './components/CityPicker'
+import { CitySwitcher } from './components/CitySwitcher'
 
-/** The city comes from the first path segment: /toronto, /london, ... */
+/** An explicit city in the path (/toronto, /london, ...) always wins. */
 const citySlug = window.location.pathname.split('/')[1]?.toLowerCase() || null
 
 type State =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'pick'; cities: City[]; prompts: Record<string, string> }
   | { status: 'empty'; city: City }
   | { status: 'ready'; userId: string; city: City; question: Question; myOptionId: string | null }
 
-type Tab = 'room' | 'matches' | 'invite'
+type Sheet = 'share' | 'handle' | null
 
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [cities, setCities] = useState<City[]>([])
   const [tally, setTally] = useState<Tally>({})
-  const [tab, setTab] = useState<Tab>('room')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [taps, setTaps] = useState<string[]>([])
   const [matches, setMatches] = useState<Match[]>([])
-  const [seenMatches, setSeenMatches] = useState(0)
+  const [sheet, setSheet] = useState<Sheet>(null)
   // A tap waiting on the "add a handle?" prompt.
   const [pendingTap, setPendingTap] = useState<string | null>(null)
   const [handlePromptDismissed, setHandlePromptDismissed] = useState(false)
@@ -44,15 +44,19 @@ export default function App() {
     let cancelled = false
     ;(async () => {
       try {
-        const userId = await ensureGuest()
-        const cities = await getCities()
-        const city = cities.find((c) => c.id === citySlug)
-        if (!city) {
-          const prompts = await getTodaysPrompts()
-          if (!cancelled) setState({ status: 'pick', cities, prompts })
-          return
-        }
+        // Geo only matters when the URL names no city; it never touches Supabase, so it can overlap sign-in.
+        // Every table read needs the `authenticated` role, so nothing queries Supabase until sign-in is done.
+        const [userId, geo] = await Promise.all([ensureGuest(), citySlug ? Promise.resolve(null) : lookupGeo()])
+        const allCities = await getCities()
+        if (cancelled) return
+        setCities(allCities)
+        if (allCities.length === 0) throw new Error('No cities yet')
+
+        const fromPath = allCities.find((c) => c.id === citySlug)
+        const city = fromPath ?? chooseCity(allCities, geo)
+        if (!fromPath) window.history.replaceState(null, '', `/${city.id}`)
         document.title = `${city.name} Hot Takes`
+
         const question = await getActiveQuestion(city.id)
         if (cancelled) return
         if (!question) return setState({ status: 'empty', city })
@@ -98,13 +102,9 @@ export default function App() {
     return () => { clearInterval(tallyTimer); clearInterval(privateTimer) }
   }, [voted, refreshTally, refreshPrivate, refreshProfile])
 
-  useEffect(() => {
-    if (tab === 'matches') setSeenMatches(matches.length)
-  }, [tab, matches.length])
-
   const tappedSet = useMemo(() => new Set(taps), [taps])
   const matchedSet = useMemo(() => new Set(matches.map((m) => m.user_id)), [matches])
-  const newMatches = Math.max(0, matches.length - seenMatches)
+  const city = state.status === 'ready' || state.status === 'empty' ? state.city : null
 
   async function handleVote(optionId: string) {
     if (state.status !== 'ready') return
@@ -138,72 +138,107 @@ export default function App() {
 
   return (
     <main className="shell">
-      <header className="brand">
-        <a className="brand-mark" href="/" aria-label="All cities">HOT</a>
-        <h1>
-          {state.status === 'ready' || state.status === 'empty' ? `${state.city.name} Hot Takes` : 'City Hot Takes'}
-        </h1>
-        {(state.status === 'ready' || state.status === 'empty') ? (
-          <a className="brand-note" href="/">Switch city</a>
-        ) : (
-          <span className="brand-note">New question daily at noon</span>
-        )}
+      <header className="topbar">
+        <span className="wordmark"><span className="flame" aria-hidden /> Hot Takes</span>
+        <div className="topbar-actions">
+          {city && (
+            <button className="icon-btn" onClick={() => setSheet('share')} aria-label="Share this city's question">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3v13" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+              </svg>
+            </button>
+          )}
+          {cities.length > 0 && <CitySwitcher cities={cities} current={city} />}
+        </div>
       </header>
 
-      {state.status === 'loading' && <p className="lede">Loading today's question…</p>}
+      {state.status === 'loading' && <p className="lede loading">Finding your city…</p>}
       {state.status === 'error' && <p className="error" role="alert">{state.message}</p>}
-      {state.status === 'pick' && <CityPicker cities={state.cities} prompts={state.prompts} />}
-      {state.status === 'empty' && <p className="lede">No question is open in {state.city.name} yet. Check back at noon.</p>}
+      {state.status === 'empty' && (
+        <section className="hero">
+          <p className="eyebrow">{state.city.name}</p>
+          <h1 className="prompt">Nothing to fight about yet.</h1>
+          <p className="lede">The first {state.city.name} question drops at noon.</p>
+        </section>
+      )}
 
       {state.status === 'ready' && state.myOptionId === null && (
         <>
-          <p className="lede">One {state.city.name} debate a day, new at noon. Vote, defend your pick, meet who disagrees.</p>
-          <VoteScreen question={state.question} onVote={handleVote} />
+          <VoteScreen city={state.city} question={state.question} onVote={handleVote} />
           <ol className="how">
-            <li><b>Vote</b> on today's question.</li>
-            <li><b>Defend your pick</b> in one sentence, live, with everyone else who voted.</li>
-            <li><b>Be in touch.</b> Tap someone privately. Handles are swapped only if they tap you back.</li>
+            <li><b>Vote.</b> One pick, no sign-up.</li>
+            <li><b>Defend it</b> in one sentence, live, with everyone else who voted.</li>
+            <li><b>Be in touch.</b> Tap someone privately. Handles swap only if they tap you back.</li>
           </ol>
         </>
       )}
 
       {state.status === 'ready' && state.myOptionId !== null && (
-        <>
-          <nav className="tabs">
-            <button className={tab === 'room' ? 'tab on' : 'tab'} onClick={() => setTab('room')}>Debate</button>
-            <button className={tab === 'matches' ? 'tab on' : 'tab'} onClick={() => setTab('matches')}>
-              Matches{matches.length > 0 && ` (${matches.length})`}
-              {newMatches > 0 && tab !== 'matches' && <span className="pip" aria-label="new match" />}
-            </button>
-            <button className={tab === 'invite' ? 'tab on' : 'tab'} onClick={() => setTab('invite')}>Invite</button>
-          </nav>
-
-          {/* The room stays mounted so the Realtime subscription survives tab switches. */}
-          <div className={tab === 'room' ? 'pane' : 'pane hidden'}>
-            <TallyCard question={state.question} tally={tally} myOptionId={state.myOptionId} />
-            <p className="you-are">You're <b>{profile?.pseudonym ?? '…'}</b> in this room.</p>
-            <Room
-              question={state.question}
-              userId={state.userId}
-              tapped={tappedSet}
-              matched={matchedSet}
-              onTap={handleTap}
-            />
-          </div>
-          {tab === 'matches' && (
-            <Matches matches={matches} profile={profile} tapsSent={taps.length} onProfileSaved={refreshProfile} />
-          )}
-          {tab === 'invite' && <Invite city={state.city} />}
-        </>
+        <div className="pane">
+          <MatchBanners matches={matches} />
+          <p className="you-line">
+            You're <b>{profile?.pseudonym ?? '…'}</b> in here.{' '}
+            {profile?.handle
+              ? <>Handle <b>@{profile.handle}</b> is shown only on a mutual match.</>
+              : <>No handle yet, so a match can't reach you.</>}
+            {' '}
+            <button className="link" onClick={() => setSheet('handle')}>{profile?.handle ? 'Change' : 'Add one'}</button>
+          </p>
+          <TallyCard city={state.city} question={state.question} tally={tally} myOptionId={state.myOptionId} />
+          <Room
+            question={state.question}
+            userId={state.userId}
+            pseudonym={profile?.pseudonym ?? null}
+            myOptionId={state.myOptionId}
+            tapped={tappedSet}
+            matched={matchedSet}
+            onTap={handleTap}
+          />
+        </div>
       )}
 
       {pendingTap && (
         <div className="sheet-backdrop" onClick={() => setPendingTap(null)}>
           <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow">Before you tap</p>
-            <h2 className="prompt small">Add a handle to share if they tap back?</h2>
+            <h2 className="prompt small">Where can they find you if they tap back?</h2>
             <p className="lede">Your tap stays private. They aren't notified and never see who tapped.</p>
-            <HandleForm profile={profile} onSaved={resolvePendingTap} onSkip={resolvePendingTap} />
+            <HandleForm
+              profile={profile}
+              submitLabel="Save & tap"
+              skipLabel="Tap without a handle"
+              onSaved={resolvePendingTap}
+              onSkip={resolvePendingTap}
+            />
+          </div>
+        </div>
+      )}
+
+      {sheet === 'handle' && (
+        <div className="sheet-backdrop" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <p className="eyebrow">Your handle · private</p>
+            <h2 className="prompt small">Where should a match find you?</h2>
+            <HandleForm
+              key={profile?.handle ?? 'none'}
+              profile={profile}
+              submitLabel="Save handle"
+              skipLabel="Cancel"
+              onSaved={async () => { setSheet(null); await refreshProfile() }}
+              onSkip={() => setSheet(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {sheet === 'share' && city && (
+        <div className="sheet-backdrop" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Share" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <p className="eyebrow">Bring someone in</p>
+              <button className="close" onClick={() => setSheet(null)} aria-label="Close">×</button>
+            </div>
+            <Invite city={city} />
           </div>
         </div>
       )}

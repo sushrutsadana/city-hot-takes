@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import type { Question } from '../lib/api'
+import type { City, Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
 
-type Props = { question: Question; onVote: (optionId: string) => Promise<void> }
+type Props = { city: City; question: Question; onVote: (optionId: string) => Promise<void> }
 
-export function VoteScreen({ question, onVote }: Props) {
+export function VoteScreen({ city, question, onVote }: Props) {
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,9 +20,9 @@ export function VoteScreen({ question, onVote }: Props) {
   }
 
   return (
-    <section className="card vote">
-      <p className="eyebrow">Today's hot take</p>
-      <h2 className="prompt">{question.prompt}</h2>
+    <section className="hero">
+      <p className="eyebrow">{city.name} · today's hot take</p>
+      <h1 className="prompt">{question.prompt}</h1>
       <div className="options">
         {question.options.map((o, i) => (
           <button
@@ -34,12 +34,12 @@ export function VoteScreen({ question, onVote }: Props) {
           >
             <span className="heat-chip">{i + 1}</span>
             <span className="option-label">{o.label}</span>
-            {pending === o.id && <span className="spinner" aria-hidden />}
+            {pending === o.id ? <span className="spinner" aria-hidden /> : <span className="arrow" aria-hidden>→</span>}
           </button>
         ))}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="hint">Milder at the top, hotter at the bottom. One vote, no sign-up.</p>
+      <p className="hint">Milder at the top, hotter at the bottom. One vote per person.</p>
     </section>
   )
 }

@@ -31,7 +31,7 @@ export function CitySwitcher({ cities, current }: Props) {
     <>
       <button className="city-switch" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
         <span className="city-switch-dot" aria-hidden />
-        {current?.name ?? 'Pick a city'}
+        <span className="city-switch-name">{current?.name ?? 'Pick a city'}</span>
         <svg className="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden>
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

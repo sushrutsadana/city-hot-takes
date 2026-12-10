@@ -16,6 +16,7 @@ import { HandleForm } from './components/HandleForm'
 import { NameForm } from './components/NameForm'
 import { Invite } from './components/Invite'
 import { CitySwitcher } from './components/CitySwitcher'
+import { HowItWorks } from './components/HowItWorks'
 
 /** An explicit city in the path (/toronto, /london, ...) always wins. */
 const citySlug = window.location.pathname.split('/')[1]?.toLowerCase() || null
@@ -28,7 +29,7 @@ type State =
   | { status: 'empty'; city: City }
   | { status: 'ready'; userId: string; city: City; question: Question; myOptionId: string | null }
 
-type Sheet = 'share' | 'handle' | 'pick' | 'name' | null
+type Sheet = 'share' | 'handle' | 'pick' | 'name' | 'how' | null
 
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -190,6 +191,7 @@ export default function App() {
           <p className="steps">
             <b>Pick a side</b> <i>→</i> <b>say why</b> <i>→</i> <b>meet who disagrees</b>
           </p>
+          <button className="how-btn" onClick={() => setSheet('how')}>How it works</button>
         </>
       )}
 
@@ -212,6 +214,7 @@ export default function App() {
             matched={matchedSet}
             onTap={handleTap}
           />
+          <button className="how-btn" onClick={() => setSheet('how')}>How it works</button>
         </div>
       )}
 
@@ -290,6 +293,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {sheet === 'how' && <HowItWorks onClose={() => setSheet(null)} />}
       {moment && <MatchMoment match={moment} onClose={() => setMoment(null)} />}
 
       {city && (
@@ -302,6 +306,7 @@ export default function App() {
           </p>
           <div className="qr"><QRCodeSVG value={`${window.location.origin}/${city.id}`} size={180} marginSize={2} /></div>
           <p className="desk-note">Scan to play {city.name} on your phone</p>
+          <button className="how-btn" onClick={() => setSheet('how')}>How it works</button>
         </aside>
       )}
     </main>

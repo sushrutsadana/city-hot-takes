@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { City, Question } from '../lib/api'
 import { heatStyle } from '../lib/heat'
-import { CityArt } from './CityArt'
 
 type Props = { city: City; question: Question; onVote: (optionId: string) => Promise<void>; compact?: boolean; current?: string | null }
 
@@ -22,7 +21,6 @@ export function VoteScreen({ city, question, onVote, compact = false, current = 
 
   return (
     <section className={compact ? 'vote-compact' : 'hero'}>
-      {!compact && <CityArt cityId={city.id} />}
       <p className="eyebrow">{compact ? 'Change your pick' : `${city.name} · today's hot take`}</p>
       {compact ? <h2 className="prompt small">{question.prompt}</h2> : <h1 className="prompt">{question.prompt}</h1>}
       <div className="options">

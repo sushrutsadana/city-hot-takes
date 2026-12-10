@@ -4,8 +4,10 @@ import './index.css'
 import './themes.css'
 import App from './App.tsx'
 import { initTheme } from './theme'
+import { registerServiceWorker } from './lib/install'
 
 initTheme()
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

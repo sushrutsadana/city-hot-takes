@@ -17,6 +17,7 @@ import { NameForm } from './components/NameForm'
 import { Invite } from './components/Invite'
 import { CitySwitcher } from './components/CitySwitcher'
 import { HowItWorks } from './components/HowItWorks'
+import { InstallButton } from './components/InstallButton'
 
 /** An explicit city in the path (/toronto, /london, ...) always wins. */
 const citySlug = window.location.pathname.split('/')[1]?.toLowerCase() || null
@@ -161,8 +162,11 @@ export default function App() {
   return (
     <main className="shell" style={flavorStyle(city?.id)}>
       <header className="topbar">
-        <span className="wordmark"><span className="flame" aria-hidden /> {city ? `${city.name} Hot Takes` : 'Hot Takes'}</span>
+        <span className="wordmark" style={{ '--wm-chars': (city ? `${city.name} Hot Takes` : 'Hot Takes').length } as React.CSSProperties}>
+          <span className="flame" aria-hidden /> {city ? `${city.name} Hot Takes` : 'Hot Takes'}
+        </span>
         <div className="topbar-actions">
+          <InstallButton />
           {city && (
             <button className="icon-btn" onClick={() => setSheet('share')} aria-label="Share this city's question">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -491,3 +491,12 @@ p.consent b { color: var(--on-surface); }
   .city-switch-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .city-switch { gap: 6px; padding: 0 10px 0 12px; }
 }
+
+/* Add to home screen: a plain numbered list (the .how layout expects a number badge and a text block). */
+.install-steps { margin: 14px 0 12px; padding-left: 22px; display: grid; gap: 8px; color: var(--muted); line-height: 1.45; }
+.install-steps b { color: var(--on-surface); }
+@media (max-width: 480px) { .topbar-actions { gap: 6px; } }
+/* Long city names shrink the wordmark on phones so it is never cut off beside three top-bar buttons. */
+@media (max-width: 480px) {
+  .wordmark { font-size: min(clamp(0.85rem, 4.6vw, 1.2rem), calc((100vw - 220px) / (var(--wm-chars, 17) * 0.56))); }
+}

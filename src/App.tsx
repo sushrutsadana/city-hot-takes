@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ensureGuest, isConfigured } from './lib/supabase'
 import {
@@ -175,11 +176,9 @@ export default function App() {
       {state.status === 'ready' && state.myOptionId === null && (
         <>
           <VoteScreen city={state.city} question={state.question} onVote={handleVote} />
-          <ol className="how">
-            <li><b>Vote.</b> One pick, no sign-up.</li>
-            <li><b>Defend it</b> in one sentence, live, with everyone else who voted.</li>
-            <li><b>Be in touch.</b> Tap someone privately. Handles swap only if they tap you back.</li>
-          </ol>
+          <p className="steps">
+            <b>Pick a side</b> <i>→</i> <b>say why</b> <i>→</i> <b>meet who disagrees</b>
+          </p>
         </>
       )}
 
@@ -263,6 +262,18 @@ export default function App() {
             <Invite city={city} />
           </div>
         </div>
+      )}
+      {city && (
+        <aside className="desk" aria-label="About">
+          <p className="eyebrow">One local argument a day</p>
+          <h2 className="prompt small">Pick a side. Say why. Meet who disagrees.</h2>
+          <p className="lede">
+            Every city gets one question at noon. Vote, back it up in one sentence, and tap anyone you'd like
+            to stay in touch with. Contacts are swapped only when the tap is mutual.
+          </p>
+          <div className="qr"><QRCodeSVG value={`${window.location.origin}/${city.id}`} size={180} marginSize={2} /></div>
+          <p className="desk-note">Scan to play {city.name} on your phone</p>
+        </aside>
       )}
     </main>
   )

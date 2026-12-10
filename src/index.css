@@ -351,3 +351,21 @@ p.consent b { color: var(--on-surface); }
 .card.tally .bar { min-height: 32px; font-size: 0.88rem; }
 .consent { display: block; }
 .consent b { color: var(--on-surface); }
+
+/* First screen: sides, not a heat ranking */
+.side-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--heat); }
+.steps { margin: 4px 0 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+.steps b { color: var(--on-surface); font-weight: 700; }
+.steps i { font-style: normal; margin: 0 6px; color: var(--primary); }
+
+/* Laptop: pitch and QR beside the phone column */
+.desk { display: none; }
+@media (min-width: 1000px) {
+  .desk {
+    display: block; position: fixed; top: 50%; left: calc(50% + 300px); transform: translateY(-50%);
+    width: 320px; padding: 24px; border-radius: var(--r-lg); background: var(--surface);
+    border: 1px solid var(--outline); box-shadow: var(--shadow); text-align: left;
+  }
+  .desk .qr { display: block; width: fit-content; margin: 16px 0 8px; }
+  .desk-note { margin: 0; font-weight: 700; }
+}

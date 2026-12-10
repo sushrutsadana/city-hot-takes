@@ -32,14 +32,14 @@ export function VoteScreen({ city, question, onVote, compact = false, current = 
             disabled={pending !== null || o.id === current}
             onClick={() => choose(o.id)}
           >
-            <span className="heat-chip">{i + 1}</span>
+            <span className="side-dot" aria-hidden />
             <span className="option-label">{o.label}</span>
             {pending === o.id ? <span className="spinner" aria-hidden /> : <span className="arrow" aria-hidden>→</span>}
           </button>
         ))}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!compact && <p className="hint">Milder at the top, hotter at the bottom. One vote per person.</p>}
+      {!compact && <p className="hint">One tap. No sign-up.</p>}
     </section>
   )
 }

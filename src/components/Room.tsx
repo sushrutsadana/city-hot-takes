@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getMessages, getRoom, postMessage, type Member, type Message, type Question } from '../lib/api'
+import { heatStyle } from '../lib/heat'
 
 const MAX_LENGTH = 280
 
@@ -25,6 +26,10 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
 
   const labels = useMemo(
     () => Object.fromEntries(question.options.map((o) => [o.id, o.label])),
+    [question],
+  )
+  const heatIndex = useMemo(
+    () => Object.fromEntries(question.options.map((o, i) => [o.id, i])),
     [question],
   )
 
@@ -121,7 +126,11 @@ export function Room({ question, userId, tapped, matched, onTap }: Props) {
             <li key={m.id} className={mine ? 'message mine' : 'message'}>
               <div className="message-head">
                 <span className="name">{mine ? 'You' : member?.pseudonym ?? 'Guest'}</span>
-                {member && <span className="badge">{labels[member.option_id] ?? member.option_id}</span>}
+                {member && (
+                  <span className="badge" style={heatStyle(heatIndex[member.option_id] ?? 0, question.options.length)}>
+                    {labels[member.option_id] ?? member.option_id}
+                  </span>
+                )}
                 {!mine && member && (
                   matched.has(m.user_id) ? (
                     <span className="touch done">Matched</span>

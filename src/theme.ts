@@ -2,10 +2,11 @@
 const THEMES = ['cream', 'daylight', 'sunset', 'midnight'] as const
 type Theme = (typeof THEMES)[number]
 const KEY = 'hot-takes-theme'
-const DEFAULT: Theme = 'midnight'
+const DEFAULT: Theme = 'cream'
 
 function apply(theme: Theme) {
-  if (theme === 'midnight') document.documentElement.removeAttribute('data-theme')
+  // Cream is the default in index.css, so it needs no override.
+  if (theme === DEFAULT) document.documentElement.removeAttribute('data-theme')
   else document.documentElement.setAttribute('data-theme', theme)
 }
 

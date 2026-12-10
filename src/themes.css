@@ -1,5 +1,17 @@
-/* Theme options. index.css holds the default; these only override its tokens.
+/* Theme options. index.css holds the default (cream); these only override its tokens.
    Pick one with ?theme=cream | daylight | sunset | midnight, or the switcher shown on localhost. */
+
+html[data-theme='midnight'] {
+  --neutral: #131212; --surface: #1D1B1A; --surface-raised: #272423;
+  --outline: rgba(255, 255, 255, 0.12); --outline-strong: rgba(255, 255, 255, 0.22);
+  --on-surface: #F7F3EE; --muted: #A69E97;
+  --primary: #FF4D1C; --on-primary: #131212; --secondary: #FFB020; --error: #FF7A6B;
+  --flame: linear-gradient(90deg, var(--heat-1), var(--heat-3) 50%, var(--heat-5));
+  --page: radial-gradient(120% 55% at 50% -10%, rgba(255, 90, 31, 0.28), transparent 62%), #131212;
+  --shadow: none;
+  color-scheme: dark;
+}
+html[data-theme='midnight'] body { background: var(--page); color: var(--on-surface); }
 
 html[data-theme='cream'] {
   --neutral: #FFF7EC; --surface: #FFFFFF; --surface-raised: #FFF0DC;

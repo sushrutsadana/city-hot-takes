@@ -4,6 +4,8 @@ Supabase Builder Day Toronto, 10 Dec 2026. Build window 16:51–18:21 (UTC-5). S
 
 **Scope change during the build:** expanded from Toronto only to multiple cities (Toronto, Montreal, Vancouver, New York, San Francisco, London). This deliberately overrides the PRD's "skip other cities". Each city has its own timezone, its own noon question drop, its own room and its own link (`/toronto`). The bare URL shows a city picker. Taps are capped per local day of the city being debated.
 
+**Second scope change:** a guest can change their pick while the question is open. It is still one vote per guest per question; the pick is updated in place. This relaxes the PRD's "vote once".
+
 ## Event rules that shape the build
 
 - **Solo, built today.** New repo started after building begins.
